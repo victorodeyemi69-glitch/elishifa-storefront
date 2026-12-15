@@ -1,4 +1,4 @@
-# ELISHIFA FOREIGN TRADE LTD
+# ELSHIFA FOREIGN TRADE LTD
 
 Multi-page storefront and order inquiry application. It uses Python 3.9+, the Python standard library, SQLite, and plain JavaScript. No packages need to be installed.
 
