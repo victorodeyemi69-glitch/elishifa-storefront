@@ -78,3 +78,35 @@
 .product-photo.product-photo-gallery-three{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
 .detail-image-pair-del-monte{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 
+/* Keep framed images consistently filled across every page and viewport. */
+.hero-photo img,
+.category-card-photo img,
+.about-wide-image,
+.agriculture-overview img,
+.category-hero-image img,
+.product-photo img,
+.product-photo-gallery img,
+.detail-image img,
+.detail-image-pair .detail-image img,
+.hero-mini-grid img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+.cart-row img,
+.admin-product-name img {
+  display: block;
+  object-fit: cover;
+  object-position: center;
+}
+.category-card-photo-uploaded img {
+  padding: 0;
+}
+.detail-image {
+  overflow: hidden;
+}
+.lightbox img {
+  object-position: center;
+}
