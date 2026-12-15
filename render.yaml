@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: elishifa-storefront
+    runtime: python
+    plan: free
+    buildCommand: ":"
+    startCommand: "python3 server.py"
+    healthCheckPath: /api/categories
+    envVars:
+      - key: ELISHIFA_HOST
+        value: 0.0.0.0

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" role="img" aria-labelledby="title desc">
+  <title id="title">Product photo needed</title>
+  <desc id="desc">A placeholder displayed until an individual product photograph is uploaded.</desc>
+  <rect width="480" height="360" rx="18" fill="#f7f6f0"/>
+  <rect x="160" y="45" width="160" height="205" rx="16" fill="#fff" stroke="#c8d2c8" stroke-width="3"/>
+  <path d="M208 185c9-46 45-75 89-82-4 41-29 78-78 90m-2-7c17-22 34-40 64-60" fill="none" stroke="#47785a" stroke-width="9" stroke-linecap="round"/>
+  <path d="M188 217h104" stroke="#d8e0d6" stroke-width="8" stroke-linecap="round"/>
+  <text x="240" y="295" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" font-weight="700" fill="#486050">PRODUCT PHOTO NEEDED</text>
+</svg>
