@@ -13,6 +13,22 @@ const EXTRA={
   ar:{categories:'الفئات',manageCategories:'إدارة فئات المنتجات',newCategory:'إضافة فئة',editCategory:'تعديل الفئة',categoryGroup:'مجموعة الفئة',categorySlug:'معرّف الرابط',saveCategory:'حفظ الفئة',inStock:'متوفر',outOfStock:'غير متوفر',productSearchTitle:'ابحث في منتجاتنا',productSearchIntro:'ابحث في الكتالوج باسم المنتج أو العلامة التجارية. يتوفر تصفية السعر بعد إدخال أسعار مؤكدة.',wrongAdminRole:'هذا الحساب لا يملك صلاحية المسؤول.',added:'تمت إضافة المنتج إلى سلة التسوق بنجاح.',unavailable:'غير متوفر',unavailableNotice:'هذا المنتج غير متوفر حالياً ولا يمكن إضافته إلى السلة.',invalidQty:'يرجى إدخال كمية صالحة (من 1 إلى 10,000).',exceedsStock:'الكمية المطلوبة تتجاوز المخزون المتاح.',unitPrice:'سعر الوحدة',subtotal:'المجموع الفرعي',updateCart:'تحديث السلة',cartUpdated:'تم تحديث سلة التسوق.',proceedCheckout:'إتمام الطلب',requestWholesale:'طلب عرض سعر بالجملة',orderViaWhatsapp:'اطلب عبر واتساب',whatsappReady:'رسالة طلبك جاهزة. يرجى إرسالها عبر واتساب لإتمام طلبك.',whatsappPressSend:'يرجى الضغط على إرسال في واتساب لإتمام الطلب.',openWhatsapp:'افتح واتساب للإرسال',inquiryType:'نوع الاستفسار',decreaseQty:'تقليل الكمية',increaseQty:'زيادة الكمية',cartHasUnavailable:'يرجى إزالة المنتجات غير المتوفرة أو تعديل الكميات قبل الطلب.',continueShoppingBtn:'متابعة التسوق'},
   tr:{categories:'Kategoriler',manageCategories:'Ürün kategorilerini yönetin',newCategory:'Kategori ekle',editCategory:'Kategoriyi düzenle',categoryGroup:'Kategori grubu',categorySlug:'URL kısa adı',saveCategory:'Kategoriyi kaydet',inStock:'Stokta',outOfStock:'Stokta yok',productSearchTitle:'Ürünlerimizde arayın',productSearchIntro:'Tüm katalogda ürün adına veya markaya göre arama yapın. Fiyat filtresi, yönetici doğrulanmış fiyatları girdikten sonra kullanılabilir.',wrongAdminRole:'Bu hesapta yönetici erişimi yok.',added:'Ürün sepetinize başarıyla eklendi.',unavailable:'Stokta yok',unavailableNotice:'Bu ürün şu anda mevcut değil ve sepete eklenemez.',invalidQty:'Lütfen geçerli bir miktar girin (1 - 10.000).',exceedsStock:'İstenen miktar mevcut stoğu aşıyor.',unitPrice:'Birim fiyat',subtotal:'Ara toplam',updateCart:'Sepeti Güncelle',cartUpdated:'Alışveriş sepeti güncellendi.',proceedCheckout:'Ödemeye / Siparişe Geç',requestWholesale:'Toptan Fiyat Teklifi İste',orderViaWhatsapp:'WHATSAPP İLE SİPARİŞ VER',whatsappReady:'Sipariş mesajınız hazır. Siparişinizi tamamlamak için lütfen WhatsApp üzerinden gönderin.',whatsappPressSend:'Gönderimi tamamlamak için WhatsApp içinde Gönder tuşuna basmanız gerekir.',openWhatsapp:'Göndermek için WhatsApp’ı Aç',inquiryType:'Talep türü',decreaseQty:'Miktarı azalt',increaseQty:'Miktarı artır',cartHasUnavailable:'Lütfen mevcut olmayan ürünleri çıkarın veya miktarları düzeltin.',continueShoppingBtn:'Alışverişe Devam Et'}
 };
+const CUSTOMER_TEXT={
+  brand:"ELSHIFA",brandCaption:"CUSTOMER PORTAL",welcome:"Welcome back",greeting:"Your customer workspace",overview:"Dashboard",profile:"My Profile",orders:"My Orders",transactions:"Transactions",documents:"Documents",notifications:"Notifications",settings:"Settings",support:"Help & Support",logout:"Sign out",overviewTitle:"Account overview",overviewDescription:"A clear view of your order requests and account activity.",profileDescription:"Manage the contact details saved to your customer account.",ordersDescription:"Order requests linked to your account.",transactionsDescription:"Payment records associated with your account.",documentsDescription:"Files made available for your orders.",notificationsDescription:"Updates associated with your customer account.",settingsDescription:"Account and sign-in information.",supportDescription:"Contact our team about an order or account question.",totalOrders:"Total orders",pendingOrders:"Pending orders",completedOrders:"Completed orders",totalTransactions:"Total transactions",allRequests:"All order requests",openRequests:"Currently active requests",fulfilledRequests:"Marked completed",notTracked:"Not tracked",transactionUnavailable:"Payment transactions are not stored in customer accounts yet.",recentActivity:"Recent activity",recentActivityDescription:"Order requests submitted from this account.",recentOrders:"Recent orders",viewAll:"View all",noActivity:"No order activity is recorded for this account yet.",noOrders:"No orders are linked to this account yet.",noNotifications:"Customer notifications are not currently stored by the system.",noDocuments:"Customer documents are not currently stored by the system.",noTransactions:"This storefront does not yet record customer payments or transaction history.",country:"Country",searchCountry:"Search countries",callingCode:"Calling code",selectCallingCode:"Select code",phone:"Phone number",email:"Email address",emailHelp:"Email changes are not available here. Contact support if you need to update it.",firstName:"First name",lastName:"Last name",saveChanges:"Save changes",profileSaved:"Profile changes saved.",profilePhotoUnavailable:"Profile photo uploads are not enabled for customer accounts.",customerAccount:"Customer account",company:"Company",orderReference:"Order reference",date:"Date",status:"Status",requestTotal:"Request total",orderItems:"Items",unknownDate:"Date not available",supportText:"Our existing contact form is available for order and account questions.",contactSupport:"Open support form",profileLink:"Edit profile",settingsSecurity:"Sign-in and security",sessionNote:"Your account is signed in using the current customer session.",passwordUnavailable:"Password changes are not available in this dashboard.",signInTitle:"Sign in to your customer account",signInDescription:"Customer pages require an authenticated account. Sign in to continue.",createAccount:"Create account",signIn:"Sign in",passwordLabel:"Password",fullName:"Full name",companyLabel:"Company name",passHint:"Use at least 10 characters.",adminAccount:"This area is for customer accounts.",adminLink:"Go to administration",retry:"Try again",loading:"Loading your customer account…",loadError:"We could not load your customer account.",noResults:"No countries found.",invalidCallingCode:"Select an international calling code for this phone number.",overviewLink:"Back to dashboard",profileSummary:"Profile summary",orderCreated:"Order request submitted",notificationCenter:"Notification centre",featureUnavailable:"This feature is not available yet. No records are shown until the system supports it."
+};
+const CUSTOMER_SECTIONS=[
+  {id:'overview',path:'/my-account',text:'overview'},
+  {id:'profile',path:'/my-account/profile',text:'profile'},
+  {id:'orders',path:'/my-account/orders',text:'orders'},
+  {id:'transactions',path:'/my-account/transactions',text:'transactions'},
+  {id:'documents',path:'/my-account/documents',text:'documents'},
+  {id:'notifications',path:'/my-account/notifications',text:'notifications'},
+  {id:'settings',path:'/my-account/settings',text:'settings'},
+  {id:'support',path:'/my-account/support',text:'support'}
+];
+const COUNTRY_DIAL_CODES=Object.fromEntries(`AD:376 AE:971 AF:93 AG:1 AI:1 AL:355 AM:374 AO:244 AQ:672 AR:54 AS:1 AT:43 AU:61 AW:297 AX:358 AZ:994 BA:387 BB:1 BD:880 BE:32 BF:226 BG:359 BH:973 BI:257 BJ:229 BL:590 BM:1 BN:673 BO:591 BQ:599 BR:55 BS:1 BT:975 BV:47 BW:267 BY:375 BZ:501 CA:1 CC:61 CD:243 CF:236 CG:242 CH:41 CI:225 CK:682 CL:56 CM:237 CN:86 CO:57 CR:506 CU:53 CV:238 CW:599 CX:61 CY:357 CZ:420 DE:49 DJ:253 DK:45 DM:1 DO:1 DZ:213 EC:593 EE:372 EG:20 EH:212 ER:291 ES:34 ET:251 FI:358 FJ:679 FK:500 FM:691 FO:298 FR:33 GA:241 GB:44 GD:1 GE:995 GF:594 GG:44 GH:233 GI:350 GL:299 GM:220 GN:224 GP:590 GQ:240 GR:30 GS:500 GT:502 GU:1 GW:245 GY:592 HK:852 HM:672 HN:504 HR:385 HT:509 HU:36 ID:62 IE:353 IL:972 IM:44 IN:91 IO:246 IQ:964 IR:98 IS:354 IT:39 JE:44 JM:1 JO:962 JP:81 KE:254 KG:996 KH:855 KI:686 KM:269 KN:1 KP:850 KR:82 KW:965 KY:1 KZ:7 LA:856 LB:961 LC:1 LI:423 LK:94 LR:231 LS:266 LT:370 LU:352 LV:371 LY:218 MA:212 MC:377 MD:373 ME:382 MF:590 MG:261 MH:692 MK:389 ML:223 MM:95 MN:976 MO:853 MP:1 MQ:596 MR:222 MS:1 MT:356 MU:230 MV:960 MW:265 MX:52 MY:60 MZ:258 NA:264 NC:687 NE:227 NF:672 NG:234 NI:505 NL:31 NO:47 NP:977 NR:674 NU:683 NZ:64 OM:968 PA:507 PE:51 PF:689 PG:675 PH:63 PK:92 PL:48 PM:508 PN:64 PR:1 PS:970 PT:351 PW:680 PY:595 QA:974 RE:262 RO:40 RS:381 RU:7 RW:250 SA:966 SB:677 SC:248 SD:249 SE:46 SG:65 SH:290 SI:386 SJ:47 SK:421 SL:232 SM:378 SN:221 SO:252 SR:597 SS:211 ST:239 SV:503 SX:1 SY:963 SZ:268 TC:1 TD:235 TF:262 TG:228 TH:66 TJ:992 TK:690 TL:670 TM:993 TN:216 TO:676 TR:90 TT:1 TV:688 TW:886 TZ:255 UA:380 UG:256 UM:1 US:1 UY:598 UZ:998 VA:39 VC:1 VE:58 VG:1 VI:1 VN:84 VU:678 WF:681 WS:685 XK:383 YE:967 YT:262 ZA:27 ZM:260 ZW:263`.split(/\s+/).map(pair=>pair.split(':')));
+function customerText(key){return CUSTOMER_TEXT[key]||key}
+function countryFlag(code){return [...code.toUpperCase()].map(letter=>String.fromCodePoint(127397+letter.charCodeAt(0))).join('')}
 const WHATSAPP_NUMBER='905548586918';
 const INQUIRY_TYPES=['Request a Quote','Wholesale Inquiry','Bulk Order Request','Product Price Inquiry','Agricultural Products Quotation','Beverage Wholesale Quotation','Lubricating Oils Quotation'];
 let locale='en', user=null, categories=[], allProducts=[], catalogResults=[], cart={}, visibleLimit=24, toastTimer, checkoutDraft=null, lastWhatsappCartUrl='', cartSyncPending=false, delegatedEventsBound=false;
@@ -20,6 +36,10 @@ const P=location.pathname.replace(/\/$/,'')||'/home';
 const query=new URLSearchParams(location.search);
 try{locale=localStorage.getItem('elishifa-language')||'en'}catch{}
 if(!L[locale])locale='en';
+const countryNamesEn=new Intl.DisplayNames(['en'],{type:'region'});
+let CUSTOMER_COUNTRIES=[];
+function refreshCustomerCountries(){const localNames=new Intl.DisplayNames([locale],{type:'region'});CUSTOMER_COUNTRIES=Object.entries(COUNTRY_DIAL_CODES).map(([code,dial])=>({code,dial,enName:countryNamesEn.of(code)||code,name:localNames.of(code)||countryNamesEn.of(code)||code,flag:countryFlag(code)})).sort((a,b)=>a.name.localeCompare(b.name,locale))}
+refreshCustomerCountries();
 function loadSavedCart(){
   try{
     const saved=JSON.parse(localStorage.getItem('elishifa-cart')||'{}');
@@ -38,9 +58,91 @@ function loadSavedCart(){
 cart=loadSavedCart();
 
 function t(key){return EXTRA[locale]?.[key]||L[locale][key]||EXTRA.en?.[key]||L.en[key]||key}
+function customerCountry(value){const needle=String(value||'').trim().toLocaleLowerCase();return CUSTOMER_COUNTRIES.find(country=>[country.name,country.enName,country.code].some(name=>String(name).toLocaleLowerCase()===needle))||null}
+function countryPickerMarkup(countryValue='',phoneValue='',id='customer-country'){
+  const selected=customerCountry(countryValue),phone=String(phoneValue||'').trim();
+  let dial=selected?.dial||'',number=phone;
+  if(phone.startsWith('+')){
+    const digits=phone.slice(1).replace(/\D/g,'');
+    const match=[...CUSTOMER_COUNTRIES].sort((a,b)=>b.dial.length-a.dial.length).find(country=>digits.startsWith(country.dial));
+    if(match){dial=match.dial;number=digits.slice(match.dial.length)}else dial='';
+  }
+  const callCodes=[...new Set(Object.values(COUNTRY_DIAL_CODES))].sort((a,b)=>Number(a)-Number(b));
+  return `<div class="register-country-field span-two"><label for="${id}">${customerText('country')}</label><div class="country-picker" data-country-picker data-selected-code="${selected?.code||''}" data-selected-name="${esc(selected?.name||countryValue)}"><input id="${id}" type="search" data-country-search autocomplete="off" role="combobox" aria-expanded="false" aria-controls="${id}-options" placeholder="${customerText('searchCountry')}" value="${esc(selected?.name||countryValue)}"/><input type="hidden" name="country" data-country-value value="${esc(countryValue)}"/><div class="country-options" id="${id}-options" role="listbox" hidden></div></div></div><div class="registration-phone-row span-two"><label><span>${customerText('callingCode')}</span><select data-phone-code aria-label="${customerText('callingCode')}"><option value="">${customerText('selectCallingCode')}</option>${callCodes.map(code=>`<option value="${code}" ${code===dial?'selected':''}>+${code}</option>`).join('')}</select></label><label><span>${customerText('phone')}</span><input type="tel" data-phone-number autocomplete="tel-national" maxlength="60" value="${esc(number)}" placeholder="${customerText('phone')}"/></label><input type="hidden" name="phone" data-phone-value data-original-phone="${esc(phone)}" value="${esc(phone)}"/></div>`;
+}
+function countryForDial(dial){
+  const preferred={'1':'US','39':'IT','44':'GB','47':'NO','61':'AU','262':'RE','358':'FI','590':'GP','599':'CW','672':'NF','7':'RU'};
+  return CUSTOMER_COUNTRIES.find(country=>country.code===preferred[dial])||CUSTOMER_COUNTRIES.find(country=>country.dial===dial)||null;
+}
+function renderCountryOptions(picker,queryText=''){
+  const menu=picker.querySelector('.country-options'),search=picker.querySelector('[data-country-search]');if(!menu||!search)return;
+  const queryValue=String(queryText).trim().toLocaleLowerCase();
+  const matches=CUSTOMER_COUNTRIES.filter(country=>!queryValue||[country.name,country.enName,country.code,`+${country.dial}`].some(value=>String(value).toLocaleLowerCase().includes(queryValue))).slice(0,80);
+  menu.innerHTML=matches.length?matches.map(country=>`<button class="country-option" type="button" role="option" aria-selected="${picker.dataset.selectedCode===country.code}" data-country-code="${country.code}"><span aria-hidden="true">${country.flag}</span><span>${esc(country.name)}</span><small>+${country.dial}</small></button>`).join(''):`<p class="country-no-results">${customerText('noResults')}</p>`;
+  menu.hidden=false;search.setAttribute('aria-expanded','true');
+}
+function selectCustomerCountry(picker,country){
+  const search=picker.querySelector('[data-country-search]'),value=picker.querySelector('[data-country-value]'),menu=picker.querySelector('.country-options');
+  if(!search||!value)return;
+  search.value=country.name;value.value=country.enName;picker.dataset.selectedCode=country.code;picker.dataset.selectedName=country.name;
+  if(menu)menu.hidden=true;search.setAttribute('aria-expanded','false');
+  const phoneCode=picker.closest('form')?.querySelector('[data-phone-code]');if(phoneCode)phoneCode.value=country.dial;
+}
+function bindCountryFields(container){
+  container.querySelectorAll('[data-country-picker]').forEach(picker=>{
+    const search=picker.querySelector('[data-country-search]'),menu=picker.querySelector('.country-options'),value=picker.querySelector('[data-country-value]');
+    search?.addEventListener('focus',()=>renderCountryOptions(picker,''));
+    search?.addEventListener('input',()=>{
+      const selected=picker.dataset.selectedName||'';
+      if(search.value.trim().toLocaleLowerCase()!==selected.toLocaleLowerCase()){picker.dataset.selectedCode='';picker.dataset.selectedName='';if(value)value.value=''}
+      renderCountryOptions(picker,search.value);
+    });
+    search?.addEventListener('keydown',event=>{
+      if(event.key==='Escape'){if(menu)menu.hidden=true;search.setAttribute('aria-expanded','false')}
+      if(event.key==='ArrowDown'){event.preventDefault();menu?.querySelector('.country-option')?.focus()}
+    });
+    menu?.addEventListener('click',event=>{
+      const button=event.target.closest('[data-country-code]');if(!button)return;
+      const country=CUSTOMER_COUNTRIES.find(item=>item.code===button.dataset.countryCode);if(country)selectCustomerCountry(picker,country);
+    });
+  });
+  container.querySelectorAll('[data-phone-code]').forEach(select=>select.addEventListener('change',()=>{
+    const picker=select.closest('form')?.querySelector('[data-country-picker]');if(!picker)return;
+    const current=CUSTOMER_COUNTRIES.find(country=>country.code===picker.dataset.selectedCode);
+    if(current?.dial===select.value)return;
+    const candidate=countryForDial(select.value);if(candidate)selectCustomerCountry(picker,candidate);
+  }));
+  if(container.dataset.countryOutsideBound!=='true'){
+    container.addEventListener('click',event=>{if(event.target.closest('[data-country-picker]'))return;container.querySelectorAll('.country-options:not([hidden])').forEach(menu=>{menu.hidden=true;menu.closest('[data-country-picker]')?.querySelector('[data-country-search]')?.setAttribute('aria-expanded','false')})});
+    container.dataset.countryOutsideBound='true';
+  }
+}
+function customerFormValues(form){
+  const values=formValues(form),picker=form.querySelector('[data-country-picker]'),search=picker?.querySelector('[data-country-search]'),country=picker?.querySelector('[data-country-value]');
+  if(search&&search.value.trim().toLocaleLowerCase()!==(picker.dataset.selectedName||'').toLocaleLowerCase()&&search.value.trim()){
+    const exact=customerCountry(search.value);if(exact)selectCustomerCountry(picker,exact);else if(country)country.value='';
+  }
+  const phoneInput=form.querySelector('[data-phone-number]'),phoneCode=form.querySelector('[data-phone-code]'),phoneValue=form.querySelector('[data-phone-value]');
+  if(phoneInput&&phoneCode){
+    let number=phoneInput.value.trim(),dial=phoneCode.value;
+    if(number.startsWith('+')){
+      const digits=number.slice(1).replace(/\D/g,'');
+      const match=[...CUSTOMER_COUNTRIES].sort((a,b)=>b.dial.length-a.dial.length).find(item=>digits.startsWith(item.dial));
+      if(match){dial=match.dial;number=digits.slice(match.dial.length);phoneCode.value=dial;const matchingCountry=countryForDial(dial),currentCountry=CUSTOMER_COUNTRIES.find(item=>item.code===picker?.dataset.selectedCode);if(picker&&matchingCountry&&currentCountry?.dial!==dial)selectCustomerCountry(picker,matchingCountry)}
+      else if(number===(phoneValue?.dataset.originalPhone||''))dial='';
+      else throw new Error(customerText('invalidCallingCode'));
+    }
+    if(!number)values.phone='';
+    else if(dial)values.phone=`+${dial} ${number}`;
+    else if(number===(phoneValue?.dataset.originalPhone||''))values.phone=number;
+    else throw new Error(customerText('invalidCallingCode'));
+  }
+  if(country)values.country=country.value;
+  return values;
+}
 function esc(value=''){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function categoryName(cat){return L[locale].catNames?.[cat.slug]||cat.title}
-function setLocale(next){if(!L[next])return;locale=next;try{localStorage.setItem('elishifa-language',locale)}catch{};renderPage()}
+function setLocale(next){if(!L[next])return;locale=next;refreshCustomerCountries();try{localStorage.setItem('elishifa-language',locale)}catch{};renderPage()}
 function toast(message,error=false){const el=document.getElementById('toast');el.textContent=message;el.className=`toast show${error?' error':''}`;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.className='toast',4300)}
 async function api(path,options={}){
   const response=await fetch(path,{credentials:'same-origin',...options,headers:{...(options.body?{'Content-Type':'application/json'}:{}),...(options.headers||{})}});
@@ -416,7 +518,9 @@ function cartPage(){
     :`${!mixedCurrency&&total>0?`<strong class="cart-total">${money(total,cartCurrency)}</strong>`:''}<p>${t('totalAfterQuote')}</p>`;
   return `<section class="section cart-page">${titleBlock(t('cart'),t('cartTitle'))}${items.length?`<div class="cart-layout"><div class="cart-lines">${rows}<div class="cart-actions-bar"><a class="button button-outline-dark" href="/beverages">← ${t('continueShoppingBtn')}</a><button type="button" class="button button-dark" id="update-cart-btn">${t('updateCart')}</button><a class="button button-outline-dark" href="/wholesale?from=cart&type=${encodeURIComponent('Wholesale Inquiry')}">${t('requestWholesale')}</a></div></div><aside class="cart-summary"><h2>${t('orderTotal')}</h2>${totalSummaryHtml}${hasInvalidItem?`<p class="cart-error-note">${esc(t('cartHasUnavailable'))}</p>`:''}<div class="cart-cta-stack"><button type="button" class="button button-whatsapp" id="order-whatsapp-btn">${t('orderViaWhatsapp')} ↗</button><button type="button" class="button button-green" id="proceed-checkout-btn">${t('proceedCheckout')}</button></div><div id="whatsapp-cart-status">${whatsappReadyBanner(lastWhatsappCartUrl)}</div><div id="checkout-section"><p class="checkout-heading">${t('checkoutTitle')}</p><form id="checkout-form"><label>${t('fullName')} *<input name="customer" required maxlength="120" value="${esc(user?.name||'')}"/></label><label>${t('companyName')}<input name="company" maxlength="160" value="${esc(user?.company||'')}"/></label><label>${t('emailAddress')} *<input name="email" type="email" required maxlength="254" value="${esc(user?.email||'')}"/></label><label>${t('phoneNumber')} *<input name="phone" required maxlength="80" value="${esc(user?.phone||'')}"/></label><label>${t('deliveryAddress')} *<textarea name="address" required maxlength="500" rows="3"></textarea></label><label>${t('country')} *<input name="country" required maxlength="100" value="${esc(user?.country||'')}"/></label><label>${t('orderNotes')}<textarea name="notes" maxlength="3000" rows="3"></textarea></label><button class="button button-gold" type="submit">${t('placeOrder')}</button><div class="form-feedback" aria-live="polite"></div></form></div></aside></div>`:`<div class="empty-state"><span class="empty-mark">✳</span><h2>${t('cartEmpty')}</h2>${link('/beverages',t('shop'),'button button-green')}</div>`}</section>`;
 }
-function accountPage(){return `<section class="section account-page">${titleBlock(t('account'),t('accountTitle'))}<div id="account-panel"></div><div class="track-box"><h2>${t('trackTitle')}</h2><p>${t('trackingPrompt')}</p><form id="track-form"><label>${t('orderReference')}<input name="reference" required/></label><label>${t('emailAddress')}<input name="email" type="email" required/></label><button class="button button-dark">${t('track')}</button></form><div class="form-feedback" id="track-result"></div></div></section>`}
+function isCustomerAccountPath(path=P){return path==='/my-account'||path.startsWith('/my-account/')}
+function customerSection(path=P){return CUSTOMER_SECTIONS.find(section=>section.path===path)||CUSTOMER_SECTIONS[0]}
+function accountPage(){return `<section class="customer-dashboard-section"><div id="customer-dashboard-root"><div class="dashboard-loading"><span class="loader-mark">✳</span><p>${customerText('loading')}</p></div></div></section>`}
 
 function adminPage(){
   if(!user||user.role!=='admin')return `<section class="section admin-page">${titleBlock(t('adminTitle'),t('adminTitle'),t('adminIntro'))}<div class="admin-login-box"><div class="eyebrow"><span class="eyebrow-line"></span>${t('adminLogin')}</div>${user?`<p>${t('wrongAdminRole')}</p><button class="button button-outline-dark" id="logout">${t('logout')}</button>`:`<form id="admin-login-form"><label>${t('emailAddress')}<input name="email" type="email" required autocomplete="username"/></label><label>${t('passLabel')}<input name="password" type="password" required autocomplete="current-password"/></label><button class="button button-green">${t('signIn')}</button><div class="form-feedback"></div></form>`}</div></section>`;
@@ -494,7 +598,7 @@ async function renderPage(){
   else if(P==='/international-trade'){content=tradePage();title=t('tradeTitle')}
   else if(P==='/contact'){content=contactPage();title=t('contactTitle')}
   else if(P==='/search'){content=searchPage();title=t('productSearchTitle')}
-  else if(P==='/my-account'){content=accountPage();title=t('accountTitle')}
+  else if(isCustomerAccountPath(P)){content=accountPage();title=`${customerText(customerSection().text)} | ${t('accountTitle')}`}
   else if(P==='/cart'){content=cartPage();title=t('cartTitle')}
   else if(P==='/admin'){content=adminPage();title=t('adminTitle')}
   else if(P.startsWith('/products/')){let product=allProducts.find(p=>p.slug===decodeURIComponent(P.slice('/products/'.length)));if(!product){try{product=await api('/api/products/'+encodeURIComponent(P.slice('/products/'.length)));allProducts.push(product)}catch{}}content=productPage(product);title=product?.name||t('notFound')}
@@ -509,22 +613,106 @@ async function renderPage(){
   if(P==='/cart')restoreCheckoutDraft();
   if(P.startsWith('/beverages/')||P.startsWith('/agriculture/')||P.startsWith('/lubricating-oils/'))renderCatalogProducts(P.split('/')[2]);
   if(P==='/search')renderCatalogProducts(undefined);
-  if(P==='/my-account')renderAccountPanel();
+  if(isCustomerAccountPath(P))renderCustomerPortal();
   if(P==='/admin'&&user?.role==='admin')loadAdminData();
 }
 
 let authMode='login';
-async function renderAccountPanel(){
-  const panel=document.getElementById('account-panel');if(!panel)return;
-  try{const result=await api('/api/me');user=result.user}catch{user=null}
-  if(user){
-    let orders=[];if(user.role==='customer'){try{orders=await api('/api/account/orders')}catch{}}
-    panel.innerHTML=`<div class="account-welcome"><div><div class="eyebrow"><span class="eyebrow-line"></span>${esc(user.email)}</div><h2>${esc(user.name)}</h2><p>${esc(user.company||'')}</p></div><button class="button button-outline-dark" id="logout">${t('logout')}</button></div>${user.role==='admin'?`<p>${link('/admin',t('adminTitle')+' ↗')}</p>`:`<div class="account-orders"><h2>${t('accountOrders')}</h2>${orders.length?orders.map(o=>`<article class="account-order"><div><strong>${esc(o.reference)}</strong><small>${esc(o.created_at)}</small></div><span>${esc(t(o.status==='received'?'orderReceived':o.status==='awaiting_quote'?'awaitingQuote':o.status))}</span><strong>${o.total_cents==null?t('requestPrice'):money(o.total_cents,o.currency)}</strong></article>`).join(''):`<p>${t('noOrders')}</p>`}</div>`}`;
-    panel.querySelector('#logout')?.addEventListener('click',async()=>{try{await api('/api/logout',{method:'POST',body:'{}'})}catch{}user=null;renderAccountPanel()});
-  }else{
-    panel.innerHTML=`<div class="auth-box"><div class="auth-tabs"><button data-auth-mode="login" class="${authMode==='login'?'active':''}">${t('login')}</button><button data-auth-mode="register" class="${authMode==='register'?'active':''}">${t('register')}</button></div><form id="account-auth-form"><h2>${authMode==='login'?t('login'):t('register')}</h2>${authMode==='register'?`<label>${t('fullName')} *<input name="name" required maxlength="120" autocomplete="name"/></label><label>${t('companyName')}<input name="company" maxlength="160" autocomplete="organization"/></label><label>${t('country')}<input name="country" maxlength="100" autocomplete="country-name"/></label><label>${t('phoneNumber')}<input name="phone" maxlength="80" autocomplete="tel"/></label>`:''}<label>${t('emailAddress')} *<input name="email" type="email" required maxlength="254" autocomplete="email"/></label><label>${t('passLabel')} *<input name="password" type="password" required minlength="${authMode==='login'?1:10}" autocomplete="${authMode==='login'?'current-password':'new-password'}"/></label>${authMode==='register'?`<small>${t('passHint')}</small>`:''}<button class="button button-green">${authMode==='login'?t('signIn'):t('createAccount')}</button><div class="form-feedback"></div></form></div>`;
-    panel.querySelectorAll('[data-auth-mode]').forEach(button=>button.addEventListener('click',()=>{authMode=button.dataset.authMode;renderAccountPanel()}));
-    panel.querySelector('#account-auth-form')?.addEventListener('submit',submitAccountAuth);
+function customerInitials(name){return String(name||'').trim().split(/\s+/).filter(Boolean).slice(0,2).map(part=>part[0]).join('').toUpperCase()||'C'}
+function customerNameParts(name){const parts=String(name||'').trim().split(/\s+/).filter(Boolean);return {first:parts.shift()||'',last:parts.join(' ')}}
+function customerDate(value){if(!value)return customerText('unknownDate');const date=new Date(value);return Number.isNaN(date.getTime())?String(value):new Intl.DateTimeFormat(locale,{dateStyle:'medium'}).format(date)}
+function customerStatus(status){const valid=['received','awaiting_quote','confirmed','processing','shipped','completed','cancelled'];const key=valid.includes(status)?status:'received';return `<span class="status-pill status-${key}">${esc(t(key==='awaiting_quote'?'awaitingQuote':key))}</span>`}
+function customerOrderAmount(order){return order.total_cents==null?esc(t('requestPrice')):esc(money(order.total_cents,order.currency||'USD'))}
+function customerTrackForm(){return `<section class="dashboard-panel customer-track-panel"><h3>${t('trackTitle')}</h3><p>${t('trackingPrompt')}</p><form id="track-form"><label>${t('orderReference')}<input name="reference" required/></label><label>${customerText('email')}<input name="email" type="email" required/></label><button class="button button-dark" type="submit">${t('track')}</button></form><div class="form-feedback" id="track-result" aria-live="polite"></div></section>`}
+function customerNavMarkup(section){
+  const icons={overview:'⌂',profile:'◉',orders:'▤',transactions:'↗',documents:'▧',notifications:'♢',settings:'⚙',support:'?'};
+  return CUSTOMER_SECTIONS.map(item=>`<a class="dashboard-nav-item ${item.id===section.id?'active':''}" href="${item.path}" ${item.id===section.id?'aria-current="page"':''}><span aria-hidden="true">${icons[item.id]}</span><span>${customerText(item.text)}</span></a>`).join('');
+}
+function customerPageContent(section,user,orders){
+  const titles={overview:'overviewTitle',profile:'profileDescription',orders:'ordersDescription',transactions:'transactionsDescription',documents:'documentsDescription',notifications:'notificationsDescription',settings:'settingsDescription',support:'supportDescription'};
+  const description=customerText(titles[section.id]||'overviewDescription');
+  const pageHeading=`<div class="dashboard-view-heading"><div><h2>${customerText(section.text)}</h2><p>${description}</p></div>${section.id==='overview'?`<span class="account-status-chip"><i></i>${customerText('customerAccount')}</span>`:''}</div>`;
+  if(section.id==='profile'){
+    const names=customerNameParts(user.name);
+    return `${pageHeading}<div class="profile-page-grid"><section class="dashboard-panel profile-card"><div class="profile-photo-wrap"><span class="profile-avatar profile-avatar-large avatar-initials" aria-label="${esc(user.name)}">${customerInitials(user.name)}</span><div><strong>${esc(user.name||customerText('customerAccount'))}</strong><small>${esc(user.email)}</small></div></div><p class="profile-photo-note">${customerText('profilePhotoUnavailable')}</p><div><span class="account-status-chip"><i></i>${customerText('customerAccount')}</span></div><div class="dashboard-notice"><strong>${customerText('company')}:</strong> ${esc(user.company||'—')}</div></section><section class="dashboard-panel"><form id="customer-profile-form" class="dashboard-form-grid"><label>${customerText('firstName')} *<input name="first_name" required maxlength="60" autocomplete="given-name" value="${esc(names.first)}"/></label><label>${customerText('lastName')}<input name="last_name" maxlength="60" autocomplete="family-name" value="${esc(names.last)}"/></label><label class="span-two">${customerText('email')}<input name="email" type="email" readonly value="${esc(user.email)}"/><small>${customerText('emailHelp')}</small></label>${countryPickerMarkup(user.country||'',user.phone||'','profile-country')}<button class="button button-green" type="submit">${customerText('saveChanges')}</button><div class="form-feedback" id="profile-feedback" aria-live="polite"></div></form></section></div>`;
+  }
+  if(section.id==='overview'){
+    const completed=orders.filter(order=>order.status==='completed').length;
+    const terminal=new Set(['completed','cancelled']);
+    const pending=orders.filter(order=>!terminal.has(order.status)).length;
+    const stats=[
+      {label:'totalOrders',value:String(orders.length),note:'allRequests',icon:'▤'},
+      {label:'pendingOrders',value:String(pending),note:'openRequests',icon:'◷'},
+      {label:'completedOrders',value:String(completed),note:'fulfilledRequests',icon:'✓'},
+      {label:'totalTransactions',value:'—',note:'notTracked',icon:'↗'}
+    ];
+    const activity=orders.slice(0,5).map(order=>`<article class="dashboard-activity-item"><span class="activity-icon" aria-hidden="true">↗</span><div><strong>${customerText('orderCreated')}</strong><small>${esc(order.reference)}</small></div><time>${esc(customerDate(order.created_at))}</time></article>`).join('');
+    const recent=orders.slice(0,4).map(order=>`<article><span><strong>${esc(order.reference)}</strong><small>${esc(customerDate(order.created_at))}</small></span><span><b>${customerOrderAmount(order)}</b>${customerStatus(order.status)}</span></article>`).join('');
+    return `${pageHeading}<div class="dashboard-stat-grid">${stats.map(item=>`<article class="dashboard-stat-card"><small>${customerText(item.label)}</small><strong>${item.value}</strong><span>${customerText(item.note)}</span><i class="stat-icon" aria-hidden="true">${item.icon}</i></article>`).join('')}</div><div class="dashboard-overview-grid"><section class="dashboard-panel"><div class="dashboard-panel-heading"><div><h3>${customerText('recentActivity')}</h3><p>${customerText('recentActivityDescription')}</p></div><a class="dashboard-link-button" href="/my-account/orders">${customerText('viewAll')} ↗</a></div><div class="dashboard-activity-list">${activity||`<div class="dashboard-empty-inline"><span aria-hidden="true">◷</span><p>${customerText('noActivity')}</p></div>`}</div></section><section class="dashboard-panel"><div class="dashboard-panel-heading"><div><h3>${customerText('recentOrders')}</h3><p>${customerText('ordersDescription')}</p></div><a class="dashboard-link-button" href="/my-account/orders">${customerText('viewAll')} ↗</a></div><div class="dashboard-recent-orders">${recent||`<div class="dashboard-empty-inline"><span aria-hidden="true">▤</span><p>${customerText('noOrders')}</p></div>`}</div></section><section class="dashboard-panel dashboard-recent-transactions"><div class="dashboard-panel-heading"><div><h3>${customerText('notifications')}</h3><p>${customerText('notificationCenter')}</p></div><a class="dashboard-link-button" href="/my-account/notifications">${customerText('viewAll')} ↗</a></div><div class="dashboard-notice">${customerText('noNotifications')}</div></section></div>`;
+  }
+  if(section.id==='orders'){
+    const rows=orders.map(order=>`<tr><td><strong>${esc(order.reference)}</strong><small>${esc(customerDate(order.created_at))}</small></td><td>${esc(customerDate(order.created_at))}</td><td>${customerStatus(order.status)}</td><td>${customerOrderAmount(order)}</td></tr>`).join('');
+    return `${pageHeading}${rows?`<div class="dashboard-panel"><div class="dashboard-table-wrap"><table class="dashboard-table"><thead><tr><th>${customerText('orderReference')}</th><th>${customerText('date')}</th><th>${customerText('status')}</th><th>${customerText('requestTotal')}</th></tr></thead><tbody>${rows}</tbody></table></div></div>`:`<div class="dashboard-panel dashboard-empty-state"><span aria-hidden="true">▤</span><h3>${customerText('noOrders')}</h3><p>${customerText('ordersDescription')}</p><a class="button button-green" href="/beverages">${t('shop')}</a></div>`}${customerTrackForm()}`;
+  }
+  if(section.id==='transactions')return `${pageHeading}<div class="dashboard-panel dashboard-empty-state"><span aria-hidden="true">↗</span><h3>${customerText('transactions')}</h3><p>${customerText('noTransactions')}</p><div class="dashboard-notice">${customerText('transactionUnavailable')}</div></div>`;
+  if(section.id==='documents')return `${pageHeading}<div class="dashboard-panel dashboard-empty-state"><span aria-hidden="true">▧</span><h3>${customerText('documents')}</h3><p>${customerText('noDocuments')}</p></div>`;
+  if(section.id==='notifications')return `${pageHeading}<div class="dashboard-panel dashboard-empty-state"><span aria-hidden="true">♢</span><h3>${customerText('notifications')}</h3><p>${customerText('noNotifications')}</p></div>`;
+  if(section.id==='settings')return `${pageHeading}<div class="dashboard-settings-grid"><section class="dashboard-panel security-summary"><span class="security-icon" aria-hidden="true">✓</span><h3>${customerText('settingsSecurity')}</h3><p>${customerText('sessionNote')}</p><span class="account-status-chip"><i></i>${customerText('customerAccount')}</span></section><section class="dashboard-panel"><h3>${customerText('profileSummary')}</h3><p>${esc(user.name)}<br>${esc(user.email)}</p><p class="dashboard-notice">${customerText('passwordUnavailable')}</p><a class="button button-outline-dark" href="/my-account/profile">${customerText('profileLink')}</a></section></div>`;
+  return `${pageHeading}<div class="dashboard-panel help-panel"><span class="help-mark" aria-hidden="true">?</span><h3>${customerText('support')}</h3><p>${customerText('supportText')}</p><a class="button button-green" href="/contact">${customerText('contactSupport')} ↗</a></div>`;
+}
+function customerPortalMarkup(account,orders,section){
+  const userName=account.name||customerText('customerAccount');
+  return `<div class="customer-dashboard-layout"><aside class="dashboard-sidebar" aria-label="${customerText('customerAccount')}"><a class="portal-brand" href="/my-account"><span class="brand-mark" aria-hidden="true">✳</span><span><strong>${customerText('brand')}</strong><small>${customerText('brandCaption')}</small></span></a><div class="portal-account-summary"><span class="profile-avatar avatar-initials" aria-hidden="true">${customerInitials(userName)}</span><span><strong>${esc(userName)}</strong><small>${customerText('customerAccount')}</small></span></div><nav aria-label="${customerText('customerAccount')}">${customerNavMarkup(section)}<button class="dashboard-nav-item dashboard-logout" type="button" data-dashboard-logout><span aria-hidden="true">↪</span><span>${customerText('logout')}</span></button></nav></aside><div class="dashboard-main"><header class="dashboard-header"><button class="dashboard-mobile-toggle" type="button" data-dashboard-menu-toggle aria-label="Open dashboard navigation" aria-expanded="false">☰</button><div class="dashboard-greeting"><div class="eyebrow"><span class="eyebrow-line"></span>${customerText('welcome')}</div><h1>${esc(userName)}</h1><p>${esc(account.company||customerText('greeting'))}</p></div><div class="dashboard-header-actions"><a class="dashboard-bell" href="/my-account/notifications" aria-label="${customerText('notifications')}" title="${customerText('notifications')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></a><div class="profile-menu-wrap"><button class="profile-menu-trigger" type="button" data-profile-menu-toggle aria-expanded="false"><span class="profile-avatar avatar-initials" aria-hidden="true">${customerInitials(userName)}</span><span><strong>${esc(userName)}</strong><small>${esc(account.email)}</small></span><span aria-hidden="true">⌄</span></button><div class="profile-menu" data-profile-menu hidden><a href="/my-account/profile">${customerText('profile')}</a><a href="/my-account/settings">${customerText('settings')}</a><button type="button" data-dashboard-logout>${customerText('logout')}</button></div></div></div></header><section class="dashboard-content" id="dashboard-content">${customerPageContent(section,account,orders)}</section></div></div>`;
+}
+function renderCustomerAccessGate(account=null){
+  const root=document.getElementById('customer-dashboard-root');if(!root)return;
+  if(account?.role==='admin'){
+    root.innerHTML=`<div class="customer-access-shell"><section class="customer-access-card"><div class="customer-access-brand"><span class="brand-mark">✳</span><span><strong>${customerText('brand')}</strong><small>${customerText('brandCaption')}</small></span></div><h1>${customerText('adminAccount')}</h1><p>${customerText('adminAccount')}</p><a class="button button-green" href="/admin">${customerText('adminLink')}</a></section></div>`;return;
+  }
+  const register=authMode==='register';
+  root.innerHTML=`<div class="customer-access-shell"><section class="customer-access-card"><div class="customer-access-brand"><span class="brand-mark" aria-hidden="true">✳</span><span><strong>${customerText('brand')}</strong><small>${customerText('brandCaption')}</small></span></div><h1>${customerText('signInTitle')}</h1><p>${customerText('signInDescription')}</p><div class="auth-tabs"><button type="button" data-auth-mode="login" class="${register?'':'active'}">${customerText('signIn')}</button><button type="button" data-auth-mode="register" class="${register?'active':''}">${customerText('createAccount')}</button></div><form id="account-auth-form" class="${register?'auth-register-grid':''}">${register?`<label>${customerText('fullName')} *<input name="name" required maxlength="120" autocomplete="name"/></label><label>${customerText('companyLabel')}<input name="company" maxlength="160" autocomplete="organization"/></label>${countryPickerMarkup('','','registration-country')}`:''}<label>${customerText('email')} *<input name="email" type="email" required maxlength="254" autocomplete="email"/></label><label>${customerText('passwordLabel')} *<input name="password" type="password" required minlength="${register?10:1}" maxlength="256" autocomplete="${register?'new-password':'current-password'}"/></label>${register?`<small>${customerText('passHint')}</small>`:''}<button class="button button-green" type="submit">${register?customerText('createAccount'):customerText('signIn')}</button><div class="form-feedback" aria-live="polite"></div></form><div class="customer-access-footer"><a href="/home">${t('homeLink')}</a></div></section>${customerTrackForm()}</div>`;
+  bindCountryFields(root);
+  root.querySelector('#track-form')?.addEventListener('submit',submitTrack);
+  root.querySelector('#account-auth-form')?.addEventListener('submit',submitAccountAuth);
+  root.querySelectorAll('[data-auth-mode]').forEach(button=>button.addEventListener('click',()=>{authMode=button.dataset.authMode;renderCustomerAccessGate()}));
+}
+function bindCustomerPortal(root){
+  bindCountryFields(root);
+  root.querySelector('#track-form')?.addEventListener('submit',submitTrack);
+  root.querySelector('[data-dashboard-menu-toggle]')?.addEventListener('click',event=>{
+    const layout=root.querySelector('.customer-dashboard-layout'),open=layout?.classList.toggle('mobile-menu-open')||false;
+    event.currentTarget.setAttribute('aria-expanded',String(open));event.currentTarget.setAttribute('aria-label',open?'Close dashboard navigation':'Open dashboard navigation');
+  });
+  root.querySelector('.customer-dashboard-layout')?.addEventListener('click',event=>{
+    const layout=event.currentTarget,toggle=layout.querySelector('[data-dashboard-menu-toggle]');
+    if(layout.classList.contains('mobile-menu-open')&&!event.target.closest('.dashboard-sidebar')&&!event.target.closest('[data-dashboard-menu-toggle]')){layout.classList.remove('mobile-menu-open');toggle?.setAttribute('aria-expanded','false')}
+  });
+  const profileToggle=root.querySelector('[data-profile-menu-toggle]'),profileMenu=root.querySelector('[data-profile-menu]');
+  profileToggle?.addEventListener('click',()=>{const open=profileMenu?.hidden??true;if(profileMenu)profileMenu.hidden=!open;profileToggle.setAttribute('aria-expanded',String(open))});
+  root.querySelectorAll('[data-dashboard-logout]').forEach(button=>button.addEventListener('click',async()=>{
+    button.disabled=true;
+    try{await api('/api/logout',{method:'POST',body:'{}'});user=null;location.assign('/my-account')}
+    catch(error){button.disabled=false;toast(error.message,true)}
+  }));
+  root.querySelector('#customer-profile-form')?.addEventListener('submit',async event=>{
+    event.preventDefault();const form=event.currentTarget,feedback=form.querySelector('#profile-feedback');
+    try{
+      const values=customerFormValues(form),result=await api('/api/account/profile',{method:'PUT',body:JSON.stringify(values)});
+      user=result.user;toast(customerText('profileSaved'));renderCustomerPortal();
+    }catch(error){if(feedback){feedback.textContent=error.message;feedback.classList.remove('success');feedback.classList.add('error')}else toast(error.message,true)}
+  });
+}
+async function renderCustomerPortal(){
+  const root=document.getElementById('customer-dashboard-root');if(!root)return;
+  root.innerHTML=`<div class="dashboard-loading"><span class="loader-mark">✳</span><p>${customerText('loading')}</p></div>`;
+  try{
+    const session=await api('/api/me');user=session.user;
+    if(!user||user.role!=='customer'){renderCustomerAccessGate(user);return}
+    const orders=await api('/api/account/orders'),section=customerSection();
+    root.innerHTML=customerPortalMarkup(user,orders,section);bindCustomerPortal(root);
+  }catch(error){
+    root.innerHTML=`<div class="dashboard-error"><h2>${customerText('loadError')}</h2><p>${esc(error.message)}</p><button class="button button-green" type="button" data-customer-retry>${customerText('retry')}</button></div>`;
+    root.querySelector('[data-customer-retry]')?.addEventListener('click',renderCustomerPortal);
   }
 }
 async function loadAdminData(){
@@ -782,8 +970,6 @@ function bindEvents(){
   document.getElementById('contact-form')?.addEventListener('submit',submitContact);
   document.getElementById('checkout-form')?.addEventListener('submit',submitCheckout);
   document.getElementById('track-form')?.addEventListener('submit',submitTrack);
-  document.getElementById('account-auth-form')?.addEventListener('submit',submitAccountAuth);
-  document.querySelectorAll('[data-auth-mode]').forEach(button=>button.addEventListener('click',()=>{authMode=button.dataset.authMode;renderAccountPanel()}));
   document.getElementById('admin-login-form')?.addEventListener('submit',submitAdminLogin);
   bindAdminEvents();
   document.onkeydown=event=>{if(event.key==='Escape')closeLightbox();if(event.key==='/'&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)){event.preventDefault();document.getElementById('catalog-search')?.focus()}};
@@ -863,7 +1049,7 @@ async function submitCheckout(event){
   }
 }
 async function submitTrack(event){event.preventDefault();const form=event.currentTarget,values=formValues(form);try{const result=await api('/api/track/'+encodeURIComponent(values.reference)+'?email='+encodeURIComponent(values.email));const statusKey=result.status==='received'?'orderReceived':result.status==='awaiting_quote'?'awaitingQuote':result.status;document.getElementById('track-result').textContent=`${t('trackSuccess')}: ${t(statusKey)} (${result.reference})`}catch(error){document.getElementById('track-result').textContent=error.message}}
-async function submitAccountAuth(event){event.preventDefault();const form=event.currentTarget;try{const values=formValues(form),endpoint=authMode==='login'?'/api/login':'/api/register';const result=await api(endpoint,{method:'POST',body:JSON.stringify(values)});user=result.user;toast(authMode==='login'?t('signIn'):t('createAccount'));renderAccountPanel()}catch(error){showFormResult(form,error.message,true)}}
+async function submitAccountAuth(event){event.preventDefault();const form=event.currentTarget;try{const values=customerFormValues(form),endpoint=authMode==='login'?'/api/login':'/api/register';const result=await api(endpoint,{method:'POST',body:JSON.stringify(values)});user=result.user;toast(authMode==='login'?customerText('signIn'):customerText('createAccount'));renderCustomerPortal()}catch(error){showFormResult(form,error.message,true)}}
 async function submitAdminLogin(event){event.preventDefault();const form=event.currentTarget;try{const result=await api('/api/login',{method:'POST',body:JSON.stringify(formValues(form))});if(result.user.role!=='admin'){await api('/api/logout',{method:'POST',body:'{}'});showFormResult(form,t('adminLogin'),true);return}user=result.user;adminTab='products';renderPage()}catch(error){showFormResult(form,error.message,true)}}
 
 async function init(){

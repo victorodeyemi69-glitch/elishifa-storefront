@@ -227,7 +227,10 @@ def valid_email(value):
 
 PAGE_PATHS = {
     "/", "/home", "/about-us", "/beverages", "/agricultural-products", "/lubricating-oils",
-    "/wholesale", "/services", "/international-trade", "/contact", "/my-account", "/cart", "/admin", "/search",
+    "/wholesale", "/services", "/international-trade", "/contact", "/my-account",
+    "/my-account/profile", "/my-account/orders", "/my-account/transactions", "/my-account/documents",
+    "/my-account/notifications", "/my-account/settings", "/my-account/support",
+    "/cart", "/admin", "/search",
 }
 PAGE_PATHS.update(f"/beverages/{slug}" for slug in BEVERAGE_PRODUCTS)
 PAGE_PATHS.update(f"/agriculture/{slug}" for slug in AGRICULTURAL_PRODUCTS)
@@ -314,6 +317,14 @@ class Handler(BaseHTTPRequestHandler):
             self.static_upload(path); return
         if path in ("/styles.css", "/app.js", "/favicon.svg", "/placeholder.svg", "/robots.txt"):
             self.static_file(path); return
+        if path.startswith("/my-account/"):
+            user = self.session()
+            if not user or user["role"] != "customer":
+                self.send_response(302)
+                self.send_header("Location", "/my-account")
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                return
         dynamic_category = False
         if path.count("/")==2 and path.startswith(("/beverages/","/agriculture/","/lubricating-oils/")):
             slug=path.rsplit("/",1)[-1]
@@ -380,6 +391,8 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/account/orders":
                 user = self.require_user()
                 if not user: return
+                if user["role"] != "customer":
+                    self.send_json({"error": "Customer access is required."}, 403); return
                 rows = db.execute("SELECT reference,status,total_cents,currency,items_json,created_at FROM orders WHERE user_id=? ORDER BY created_at DESC", (user["id"],)).fetchall()
                 self.send_json([dict(r) for r in rows]); return
             if path.startswith("/api/track/"):
@@ -440,6 +453,8 @@ class Handler(BaseHTTPRequestHandler):
             self.update_order(path.rsplit("/", 1)[-1], data); return
         if path.startswith("/api/admin/categories/"):
             self.update_category(path.rsplit("/", 1)[-1], data); return
+        if path == "/api/account/profile":
+            self.update_customer_profile(data); return
         self.send_json({"error": "Endpoint not found."}, 404)
 
     def do_DELETE(self):
@@ -485,6 +500,21 @@ class Handler(BaseHTTPRequestHandler):
         if not user or not password_matches(password,user["password_hash"]):
             self.send_json({"error":"Email or password is incorrect."},401); return
         self.send_json({"ok":True,"user":public_user(user)},headers=self.make_session(user["id"]))
+
+    def update_customer_profile(self, data):
+        user = self.require_user()
+        if not user: return
+        if user["role"] != "customer":
+            self.send_json({"error": "Customer access is required."}, 403); return
+        first_name = clean_text(data.get("first_name"), 60, True)
+        last_name = clean_text(data.get("last_name"), 60)
+        name = clean_text(" ".join(part for part in (first_name, last_name) if part), 120, True)
+        country = clean_text(data.get("country"), 100)
+        phone = clean_text(data.get("phone"), 80)
+        with db_connect() as db:
+            db.execute("UPDATE users SET name=?,country=?,phone=? WHERE id=?", (name, country, phone, user["id"]))
+            updated = db.execute("SELECT * FROM users WHERE id=?", (user["id"],)).fetchone()
+        self.send_json({"ok": True, "user": public_user(updated)})
 
     def create_order(self,data):
         customer=clean_text(data.get("customer"),120,True)
