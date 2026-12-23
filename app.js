@@ -614,7 +614,7 @@ function registrationFields(){
   </div>`;
 }
 function validPersonName(value){
-  const segments=String(value||'').normalize('NFC').split(/[ \-\u2010\u2011'’]/u);
+  const segments=String(value||'').normalize('NFC').trim().split(/[ \-\u2010\u2011'’]+/u).filter(Boolean);
   return segments.length>0&&segments.every(segment=>/^\p{L}[\p{L}\p{M}]*$/u.test(segment));
 }
 function bindPersonNameFields(form){

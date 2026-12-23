@@ -14,7 +14,7 @@
 .category-grid-list .category-card-photo{height:auto}
 .category-card-photo-uploaded{background:#f7f7f4;border-radius:8px}
 .category-card-photo-uploaded:after{display:none}
-.category-card-photo-uploaded img{object-fit:contain;object-position:center;padding:7px;filter:none}
+.category-card-photo-uploaded img{object-fit:cover;object-position:center;padding:0;filter:saturate(.8)}
 .category-card:hover .category-card-photo-uploaded img{transform:none}
 .category-hero-image{width:100%;aspect-ratio:16/9;margin:0 0 26px;overflow:hidden;border:1px solid var(--line);border-radius:10px;background:#f7f7f4;display:grid;place-items:center;transition:box-shadow .25s ease,border-color .25s ease}
 .category-hero-image img{width:100%;height:100%;object-fit:contain;object-position:center;image-rendering:auto}

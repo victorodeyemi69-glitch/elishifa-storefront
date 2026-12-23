@@ -1,6 +1,8 @@
 import base64
+import contextlib
 import io
 import os
+import smtplib
 import tempfile
 import time
 import unittest
@@ -59,6 +61,112 @@ class SmtpEmailTests(unittest.TestCase):
         with patch.object(server, "smtp_settings", return_value=SMTP_TEST_SETTINGS):
             with self.assertRaises(server.EmailDeliveryError):
                 server.send_verification_email("customer@example.test", "083741")
+
+    @patch("server.smtplib.SMTP")
+    def test_all_recipients_refused_logs_status_without_addresses(self, smtp_class):
+        smtp = smtp_class.return_value
+        smtp.__enter__.return_value = smtp
+        smtp.send_message.side_effect = smtplib.SMTPRecipientsRefused(
+            {"customer@example.test": (550, b"recipient rejected")}
+        )
+        log = io.StringIO()
+
+        with patch.object(server, "smtp_settings", return_value=SMTP_TEST_SETTINGS), contextlib.redirect_stderr(log):
+            with self.assertRaises(server.EmailDeliveryError):
+                server.send_email("customer@example.test", "Test", "Test body")
+
+        self.assertIn("SMTP status 550", log.getvalue())
+        self.assertNotIn("customer@example.test", log.getvalue())
+
+    def test_smtp_settings_reports_missing_variable_names_without_values(self):
+        env = {
+            "ELISHIFA_SMTP_HOST": "smtp.example.test",
+            "ELISHIFA_SMTP_PORT": "587",
+            "ELISHIFA_SMTP_USERNAME": "sender@example.test",
+        }
+        log = io.StringIO()
+        with patch.dict(os.environ, env, clear=True), contextlib.redirect_stderr(log):
+            with self.assertRaises(server.EmailConfigurationError):
+                server.smtp_settings()
+
+        self.assertIn("ELISHIFA_SMTP_PASSWORD", log.getvalue())
+        self.assertIn("ELISHIFA_SMTP_FROM", log.getvalue())
+        self.assertIn("ELISHIFA_SMTP_SECURITY", log.getvalue())
+        self.assertNotIn("smtp.example.test", log.getvalue())
+        self.assertNotIn("sender@example.test", log.getvalue())
+
+    def test_smtp_settings_accepts_explicit_provider_security_modes(self):
+        env = {
+            "ELISHIFA_SMTP_HOST": "smtp.example.test",
+            "ELISHIFA_SMTP_PORT": "465",
+            "ELISHIFA_SMTP_USERNAME": "sender@example.test",
+            "ELISHIFA_SMTP_PASSWORD": "unit-test-placeholder",
+            "ELISHIFA_SMTP_FROM": "sender@example.test",
+            "ELISHIFA_SMTP_SECURITY": "SSL",
+        }
+        with patch.dict(os.environ, env, clear=True):
+            settings = server.smtp_settings()
+
+        self.assertEqual(settings["port"], 465)
+        self.assertEqual(settings["security"], "ssl")
+
+    def test_invalid_security_mode_is_rejected_without_logging_values(self):
+        env = {
+            "ELISHIFA_SMTP_HOST": "smtp.example.test",
+            "ELISHIFA_SMTP_PORT": "587",
+            "ELISHIFA_SMTP_USERNAME": "sender@example.test",
+            "ELISHIFA_SMTP_PASSWORD": "unit-test-placeholder",
+            "ELISHIFA_SMTP_FROM": "sender@example.test",
+            "ELISHIFA_SMTP_SECURITY": "plain",
+        }
+        log = io.StringIO()
+        with patch.dict(os.environ, env, clear=True), contextlib.redirect_stderr(log):
+            with self.assertRaises(server.EmailConfigurationError):
+                server.smtp_settings()
+
+        self.assertIn("ELISHIFA_SMTP_SECURITY", log.getvalue())
+        self.assertNotIn("unit-test-placeholder", log.getvalue())
+
+    @patch("server.smtplib.SMTP_SSL")
+    def test_implicit_tls_uses_ssl_transport_and_configured_timeout(self, smtp_ssl_class):
+        smtp = smtp_ssl_class.return_value
+        smtp.__enter__.return_value = smtp
+        smtp.send_message.return_value = {}
+        settings = {**SMTP_TEST_SETTINGS, "port": 465, "security": "ssl"}
+
+        with patch.object(server, "smtp_settings", return_value=settings):
+            server.send_email("customer@example.test", "Test", "Test body")
+
+        smtp_ssl_class.assert_called_once()
+        self.assertEqual(smtp_ssl_class.call_args.kwargs["timeout"], server.SMTP_TIMEOUT_SECONDS)
+        smtp.starttls.assert_not_called()
+        smtp.login.assert_called_once_with(settings["username"], settings["password"])
+        smtp.send_message.assert_called_once()
+
+    @patch("server.smtplib.SMTP")
+    def test_invalid_recipient_is_rejected_before_connecting(self, smtp_class):
+        with patch.object(server, "smtp_settings", return_value=SMTP_TEST_SETTINGS):
+            with self.assertRaises(ValueError):
+                server.send_email("customer@example.test\\nBcc: other@example.test", "Test", "Test body")
+
+        smtp_class.assert_not_called()
+
+    @patch("server.smtplib.SMTP")
+    def test_authentication_failure_logs_status_but_not_server_reply(self, smtp_class):
+        smtp = smtp_class.return_value
+        smtp.__enter__.return_value = smtp
+        smtp.login.side_effect = smtplib.SMTPAuthenticationError(535, b"server diagnostic text")
+        settings = {**SMTP_TEST_SETTINGS, "password": "unit-test-placeholder"}
+        log = io.StringIO()
+
+        with patch.object(server, "smtp_settings", return_value=settings), contextlib.redirect_stderr(log):
+            with self.assertRaises(server.EmailDeliveryError):
+                server.send_email("customer@example.test", "Test", "Test body")
+
+        self.assertIn("authentication rejected", log.getvalue())
+        self.assertIn("535", log.getvalue())
+        self.assertNotIn("server diagnostic text", log.getvalue())
+        self.assertNotIn("unit-test-placeholder", log.getvalue())
 
 
 class RegistrationOtpFlowTests(unittest.TestCase):

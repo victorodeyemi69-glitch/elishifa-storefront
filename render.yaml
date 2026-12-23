@@ -20,6 +20,6 @@ services:
       - key: ELISHIFA_SMTP_FROM
         sync: false
       - key: ELISHIFA_SMTP_SECURITY
-        value: starttls
+        sync: false
       - key: ELISHIFA_PUBLIC_URL
         sync: false
