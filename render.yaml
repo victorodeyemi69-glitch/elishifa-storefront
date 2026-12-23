@@ -9,3 +9,17 @@ services:
     envVars:
       - key: ELISHIFA_HOST
         value: 0.0.0.0
+      - key: ELISHIFA_SMTP_HOST
+        sync: false
+      - key: ELISHIFA_SMTP_PORT
+        sync: false
+      - key: ELISHIFA_SMTP_USERNAME
+        sync: false
+      - key: ELISHIFA_SMTP_PASSWORD
+        sync: false
+      - key: ELISHIFA_SMTP_FROM
+        sync: false
+      - key: ELISHIFA_SMTP_SECURITY
+        value: starttls
+      - key: ELISHIFA_PUBLIC_URL
+        sync: false

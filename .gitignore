@@ -1,7 +1,45 @@
+# Local environment files. Keep the placeholder template available.
 .env
 .env.*
+*.env
+*.env.*
+.envrc
+.envrc.*
 !.env.example
+
+# Credentials and private key material
+**/.aws/
+**/.ssh/
+**/credentials
+**/credentials.*
+**/secrets
+**/secrets.*
+**/*credential*
+**/*secret*
+**/*service-account*.json
+*.pem
+*.key
+*.p8
+*.p12
+*.pfx
+*.mobileprovision
+
+# Local account, order, and application databases
+*.sqlite
+*.sqlite3
+*.db
+*.db-wal
+*.db-shm
+
+# Generated files
 __pycache__/
 *.py[cod]
 node_modules/
+
+# Local Mac and assistant files
 .DS_Store
+.agents/
+*.backup
+
+# Local media uploads (existing tracked files remain tracked)
+/uploads/
