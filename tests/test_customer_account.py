@@ -278,7 +278,7 @@ class CustomerAccountApiTests(unittest.TestCase):
         sent_codes = []
 
         with (
-            patch.object(server, "smtp_settings", return_value={}),
+            patch.object(server, "email_settings", return_value={}),
             patch.object(
                 server,
                 "send_verification_email",

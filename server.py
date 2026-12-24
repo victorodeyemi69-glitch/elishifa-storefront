@@ -11,15 +11,13 @@ import mimetypes
 import os
 import re
 import secrets
-import smtplib
-import ssl
 import sqlite3
 import sys
 import time
 import unicodedata
+import urllib.error
+import urllib.request
 from datetime import datetime, timezone
-from email.message import EmailMessage
-from email.utils import formatdate
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -32,8 +30,7 @@ def load_local_environment():
     path = ROOT / ".env"
     if not path.is_file():
         return
-    allowed = {"ELISHIFA_SMTP_HOST", "ELISHIFA_SMTP_PORT", "ELISHIFA_SMTP_USERNAME", "ELISHIFA_SMTP_PASSWORD",
-               "ELISHIFA_SMTP_FROM", "ELISHIFA_SMTP_SECURITY", "ELISHIFA_PUBLIC_URL", "ELISHIFA_HOST",
+    allowed = {"RESEND_API_KEY", "RESEND_FROM_EMAIL", "ELISHIFA_PUBLIC_URL", "ELISHIFA_HOST",
                "ELISHIFA_PORT", "ELISHIFA_DB", "ELISHIFA_UPLOADS", "PORT"}
     try:
         lines = path.read_text(encoding="utf-8").splitlines()
@@ -69,7 +66,8 @@ RESET_SECONDS = 60 * 30
 VERIFY_MAX_ATTEMPTS = 5
 VERIFY_RESEND_SECONDS = 60
 VERIFY_MAX_EMAILS = 5
-SMTP_TIMEOUT_SECONDS = 20
+EMAIL_API_TIMEOUT_SECONDS = 20
+RESEND_API_URL = "https://api.resend.com/emails"
 ALLOWED_IMAGE_TYPES = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp", "image/avif": ".avif"}
 REMOVED_CATEGORY_SLUGS = ("malt-drinks", "greases", "automotive-lubricants", "dried-tropical-fruits")
 REGISTRATION_COUNTRY_CODES = frozenset("""AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW""".split())
@@ -84,93 +82,68 @@ class EmailDeliveryError(Exception):
 class RateLimitError(Exception):
     pass
 
-def smtp_settings():
-    host = os.environ.get("ELISHIFA_SMTP_HOST", "").strip()
-    username = os.environ.get("ELISHIFA_SMTP_USERNAME", "").strip()
-    password = os.environ.get("ELISHIFA_SMTP_PASSWORD", "")
-    sender = os.environ.get("ELISHIFA_SMTP_FROM", "").strip()
-    raw_port = os.environ.get("ELISHIFA_SMTP_PORT", "").strip()
-    security = os.environ.get("ELISHIFA_SMTP_SECURITY", "").strip().lower()
-    required = {
-        "ELISHIFA_SMTP_HOST": host,
-        "ELISHIFA_SMTP_PORT": raw_port,
-        "ELISHIFA_SMTP_USERNAME": username,
-        "ELISHIFA_SMTP_PASSWORD": password,
-        "ELISHIFA_SMTP_FROM": sender,
-        "ELISHIFA_SMTP_SECURITY": security,
-    }
+def email_settings():
+    api_key = os.environ.get("RESEND_API_KEY", "").strip()
+    sender = os.environ.get("RESEND_FROM_EMAIL", "").strip()
+    required = {"RESEND_API_KEY": api_key, "RESEND_FROM_EMAIL": sender}
     missing = [name for name, value in required.items() if not value]
     if missing:
-        sys.stderr.write("SMTP configuration is missing: " + ", ".join(missing) + ".\n")
-        raise EmailConfigurationError("Email delivery is not configured. Set the required SMTP variables in the hosting environment.")
-    try:
-        port = int(raw_port)
-    except ValueError:
-        sys.stderr.write("SMTP configuration has an invalid ELISHIFA_SMTP_PORT.\n")
-        raise EmailConfigurationError("Email delivery is not configured with a valid SMTP port.")
-    if not (1 <= port <= 65535):
-        sys.stderr.write("SMTP configuration has an invalid ELISHIFA_SMTP_PORT.\n")
-        raise EmailConfigurationError("Email delivery is not configured with a valid SMTP port.")
-    if security not in {"starttls", "ssl"}:
-        sys.stderr.write("SMTP configuration has an invalid ELISHIFA_SMTP_SECURITY. Use starttls or ssl.\n")
-        raise EmailConfigurationError("Email delivery security must be configured as starttls or ssl.")
+        sys.stderr.write("Resend configuration is missing: " + ", ".join(missing) + ".\n")
+        raise EmailConfigurationError("Email delivery is not configured. Set RESEND_API_KEY and RESEND_FROM_EMAIL in the hosting environment.")
+    if any(ord(char) < 32 or ord(char) == 127 for char in api_key):
+        sys.stderr.write("Resend configuration has an invalid RESEND_API_KEY value.\n")
+        raise EmailConfigurationError("RESEND_API_KEY is not configured correctly.")
     if not valid_email(sender):
-        sys.stderr.write("SMTP configuration has an invalid ELISHIFA_SMTP_FROM address.\n")
-        raise EmailConfigurationError("Email delivery requires a valid ELISHIFA_SMTP_FROM address.")
-    if any(char.isspace() for char in host) or "://" in host:
-        sys.stderr.write("SMTP configuration has an invalid ELISHIFA_SMTP_HOST.\n")
-        raise EmailConfigurationError("Email delivery requires a hostname in ELISHIFA_SMTP_HOST.")
-    return {"host": host, "port": port, "username": username, "password": password, "sender": sender, "security": security}
+        sys.stderr.write("Resend configuration has an invalid RESEND_FROM_EMAIL address.\n")
+        raise EmailConfigurationError("RESEND_FROM_EMAIL must be a valid sender email address.")
+    return {"api_key": api_key, "sender": sender}
 
-def log_smtp_failure(exc, stage="delivery"):
-    status = getattr(exc, "smtp_code", None)
-    if not isinstance(status, int) and isinstance(exc, smtplib.SMTPRecipientsRefused):
-        codes = sorted({entry[0] for entry in exc.recipients.values()
-                        if isinstance(entry, (tuple, list)) and entry and isinstance(entry[0], int)})
-        status = ", ".join(map(str, codes)) if codes else None
-    status_text = f", SMTP status {status}" if isinstance(status, int) else ""
-    if isinstance(status, str):
-        status_text = f", SMTP status {status}"
-    if isinstance(exc, smtplib.SMTPAuthenticationError):
-        stage = "authentication rejected"
-    elif isinstance(exc, smtplib.SMTPConnectError):
-        stage = "connection rejected"
-    sys.stderr.write(f"SMTP {stage} failed ({type(exc).__name__}{status_text}).\n")
+class NoRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Keep the bearer token bound to the configured Resend API endpoint."""
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+def log_email_api_failure(error, status=None):
+    status_text = f", HTTP status {status}" if isinstance(status, int) else ""
+    sys.stderr.write(f"Resend email request failed ({type(error).__name__}{status_text}).\n")
 
 def send_email(recipient, subject, body, html_body=None):
-    settings = smtp_settings()
+    settings = email_settings()
     recipient = str(recipient or "").strip()
     if not valid_email(recipient):
         raise ValueError("A valid email recipient is required.")
-    message = EmailMessage()
-    message["Subject"] = subject
-    message["From"] = f"ELISHIFA FOREIGN TRADE LTD <{settings['sender']}>"
-    message["To"] = recipient
-    message["Date"] = formatdate(localtime=False)
-    message.set_content(body)
+    payload = {
+        "from": f"ELISHIFA FOREIGN TRADE LTD <{settings['sender']}>",
+        "to": [recipient],
+        "subject": subject,
+        "text": body,
+    }
     if html_body:
-        message.add_alternative(html_body, subtype="html")
+        payload["html"] = html_body
+    request = urllib.request.Request(
+        RESEND_API_URL,
+        data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+        headers={
+            "Authorization": f"Bearer {settings['api_key']}",
+            "Content-Type": "application/json",
+        },
+        method="POST",
+    )
     try:
-        if settings["security"] == "ssl":
-            with smtplib.SMTP_SSL(settings["host"], settings["port"], timeout=SMTP_TIMEOUT_SECONDS, context=ssl.create_default_context()) as smtp:
-                smtp.login(settings["username"], settings["password"])
-                refused = smtp.send_message(message, from_addr=settings["sender"], to_addrs=[recipient])
-        else:
-            with smtplib.SMTP(settings["host"], settings["port"], timeout=SMTP_TIMEOUT_SECONDS) as smtp:
-                smtp.ehlo()
-                smtp.starttls(context=ssl.create_default_context())
-                smtp.ehlo()
-                smtp.login(settings["username"], settings["password"])
-                refused = smtp.send_message(message, from_addr=settings["sender"], to_addrs=[recipient])
-        if refused:
-            codes = sorted({entry[0] for entry in refused.values()
-                            if isinstance(entry, (tuple, list)) and entry and isinstance(entry[0], int)})
-            status_text = f" (SMTP status {', '.join(map(str, codes))})" if codes else ""
-            sys.stderr.write(f"SMTP delivery refused a recipient{status_text}.\n")
-            raise EmailDeliveryError("The email service refused the recipient address.")
-    except (OSError, smtplib.SMTPException) as exc:
-        log_smtp_failure(exc)
-        raise EmailDeliveryError("The email could not be sent. Check the SMTP configuration and try again.")
+        opener = urllib.request.build_opener(NoRedirectHandler)
+        with opener.open(request, timeout=EMAIL_API_TIMEOUT_SECONDS) as response:
+            status = response.status
+            if not 200 <= status < 300:
+                log_email_api_failure(RuntimeError("unexpected API response"), status=status)
+                raise EmailDeliveryError("The email service could not accept the message. Please try again.")
+    except urllib.error.HTTPError as exc:
+        status = exc.code
+        exc.close()
+        log_email_api_failure(exc, status=status)
+        raise EmailDeliveryError("The email service could not accept the message. Please try again.") from None
+    except (urllib.error.URLError, TimeoutError, OSError) as exc:
+        log_email_api_failure(exc)
+        raise EmailDeliveryError("The email service could not be reached. Please try again.") from None
 
 def send_verification_email(recipient, code, resend=False):
     subject = "Your ELISHIFA email verification code" if resend else "Verify your ELISHIFA account"
@@ -1004,7 +977,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def register_start(self, data):
         fields = self.registration_fields(data)
-        smtp_settings()
+        email_settings()
         now = int(time.time())
         challenge = secrets.token_urlsafe(32)
         challenge_hash = hashlib.sha256(challenge.encode("utf-8")).hexdigest()
@@ -1037,7 +1010,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def resend_registration_code(self, data):
         challenge = clean_text(data.get("challenge"), 200, True)
-        smtp_settings()
+        email_settings()
         challenge_hash = hashlib.sha256(challenge.encode("utf-8")).hexdigest()
         now = int(time.time())
         with db_connect() as db:
@@ -1130,7 +1103,7 @@ class Handler(BaseHTTPRequestHandler):
     def request_password_reset(self, data):
         email = clean_text(data.get("email"), 254, True).lower()
         if not valid_email(email): raise ValueError("Enter a valid email address.")
-        smtp_settings()
+        email_settings()
         base_url = public_base_url()
         with db_connect() as db:
             self.enforce_email_rate_limits(db, "password-reset", email, ip_limit=10, email_limit=4)

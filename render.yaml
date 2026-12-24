@@ -9,6 +9,7 @@ services:
     envVars:
       - key: ELISHIFA_HOST
         value: 0.0.0.0
+      # Legacy SMTP declarations remain to avoid changing existing Render-managed values.
       - key: ELISHIFA_SMTP_HOST
         sync: false
       - key: ELISHIFA_SMTP_PORT
@@ -22,4 +23,8 @@ services:
       - key: ELISHIFA_SMTP_SECURITY
         sync: false
       - key: ELISHIFA_PUBLIC_URL
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: RESEND_FROM_EMAIL
         sync: false

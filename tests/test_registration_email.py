@@ -1,10 +1,11 @@
 import base64
 import contextlib
 import io
+import json
 import os
-import smtplib
 import tempfile
 import time
+import urllib.error
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -12,161 +13,144 @@ from unittest.mock import patch
 import server
 
 
-SMTP_TEST_SETTINGS = {
-    "host": "smtp.example.test",
-    "port": 587,
-    "username": "sender@example.test",
-    "password": "",
+RESEND_TEST_SETTINGS = {
+    "api_key": "test-only-resend-key",
     "sender": "sender@example.test",
-    "security": "starttls",
 }
 
 
-class SmtpEmailTests(unittest.TestCase):
+class ResendEmailTests(unittest.TestCase):
     def test_local_environment_load_is_allowlisted_and_does_not_override_host_values(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / ".env").write_text(
-                "ELISHIFA_SMTP_HOST=smtp.local.test\nELISHIFA_SMTP_PORT=587\nUNSUPPORTED_SETTING=ignored\n",
+                "RESEND_API_KEY=test-local-key\nRESEND_FROM_EMAIL=local@example.test\nUNSUPPORTED_SETTING=ignored\n",
                 encoding="utf-8",
             )
-            with patch.object(server, "ROOT", root), patch.dict(os.environ, {"ELISHIFA_SMTP_HOST": "host-smtp.test"}, clear=True):
+            with patch.object(server, "ROOT", root), patch.dict(os.environ, {"RESEND_FROM_EMAIL": "host@example.test"}, clear=True):
                 server.load_local_environment()
-                self.assertEqual(os.environ["ELISHIFA_SMTP_HOST"], "host-smtp.test")
-                self.assertEqual(os.environ["ELISHIFA_SMTP_PORT"], "587")
+                self.assertEqual(os.environ["RESEND_FROM_EMAIL"], "host@example.test")
+                self.assertEqual(os.environ["RESEND_API_KEY"], "test-local-key")
                 self.assertNotIn("UNSUPPORTED_SETTING", os.environ)
 
-    @patch("server.smtplib.SMTP")
-    def test_verification_email_is_multipart_and_submitted(self, smtp_class):
-        smtp = smtp_class.return_value
-        smtp.__enter__.return_value = smtp
-        smtp.send_message.return_value = {}
+    @patch("server.urllib.request.build_opener")
+    def test_verification_email_posts_existing_content_to_resend(self, build_opener):
+        opener = build_opener.return_value
+        opener.open.return_value.__enter__.return_value.status = 200
 
-        with patch.object(server, "smtp_settings", return_value=SMTP_TEST_SETTINGS):
+        with patch.object(server, "email_settings", return_value=RESEND_TEST_SETTINGS):
             server.send_verification_email("customer@example.test", "083741")
 
-        smtp.starttls.assert_called_once()
-        smtp.login.assert_called_once_with("sender@example.test", "")
-        message = smtp.send_message.call_args.args[0]
-        self.assertEqual(message.get_content_type(), "multipart/alternative")
-        self.assertIn("083741", message.get_body(preferencelist=("plain",)).get_content())
-        self.assertIn("083741", message.get_body(preferencelist=("html",)).get_content())
+        request = opener.open.call_args.args[0]
+        self.assertEqual(request.full_url, server.RESEND_API_URL)
+        self.assertEqual(request.get_method(), "POST")
+        self.assertEqual(request.get_header("Authorization"), "Bearer test-only-resend-key")
+        self.assertEqual(request.get_header("Content-type"), "application/json")
+        self.assertEqual(opener.open.call_args.kwargs["timeout"], server.EMAIL_API_TIMEOUT_SECONDS)
+        payload = json.loads(request.data.decode("utf-8"))
+        self.assertEqual(payload["from"], "ELISHIFA FOREIGN TRADE LTD <sender@example.test>")
+        self.assertEqual(payload["to"], ["customer@example.test"])
+        self.assertEqual(payload["subject"], "Verify your ELISHIFA account")
+        self.assertIn("083741", payload["text"])
+        self.assertIn("083741", payload["html"])
 
-    @patch("server.smtplib.SMTP")
-    def test_refused_recipient_is_reported_as_delivery_failure(self, smtp_class):
-        smtp = smtp_class.return_value
-        smtp.__enter__.return_value = smtp
-        smtp.send_message.return_value = {"customer@example.test": (550, b"refused")}
-
-        with patch.object(server, "smtp_settings", return_value=SMTP_TEST_SETTINGS):
-            with self.assertRaises(server.EmailDeliveryError):
-                server.send_verification_email("customer@example.test", "083741")
-
-    @patch("server.smtplib.SMTP")
-    def test_all_recipients_refused_logs_status_without_addresses(self, smtp_class):
-        smtp = smtp_class.return_value
-        smtp.__enter__.return_value = smtp
-        smtp.send_message.side_effect = smtplib.SMTPRecipientsRefused(
-            {"customer@example.test": (550, b"recipient rejected")}
+    @patch("server.urllib.request.build_opener")
+    def test_http_error_is_reported_with_status_without_response_body_or_key(self, build_opener):
+        opener = build_opener.return_value
+        opener.open.side_effect = urllib.error.HTTPError(
+            server.RESEND_API_URL, 401, "Unauthorized", {}, io.BytesIO(b"private response text")
         )
         log = io.StringIO()
 
-        with patch.object(server, "smtp_settings", return_value=SMTP_TEST_SETTINGS), contextlib.redirect_stderr(log):
+        with patch.object(server, "email_settings", return_value=RESEND_TEST_SETTINGS), contextlib.redirect_stderr(log):
             with self.assertRaises(server.EmailDeliveryError):
                 server.send_email("customer@example.test", "Test", "Test body")
 
-        self.assertIn("SMTP status 550", log.getvalue())
-        self.assertNotIn("customer@example.test", log.getvalue())
+        self.assertIn("HTTP status 401", log.getvalue())
+        self.assertNotIn("private response text", log.getvalue())
+        self.assertNotIn("test-only-resend-key", log.getvalue())
 
-    def test_smtp_settings_reports_missing_variable_names_without_values(self):
+    @patch("server.urllib.request.build_opener")
+    def test_network_timeout_is_sanitized(self, build_opener):
+        build_opener.return_value.open.side_effect = urllib.error.URLError(TimeoutError("private timeout text"))
+        log = io.StringIO()
+        with patch.object(server, "email_settings", return_value=RESEND_TEST_SETTINGS), contextlib.redirect_stderr(log):
+            with self.assertRaises(server.EmailDeliveryError):
+                server.send_email("customer@example.test", "Test", "Test body")
+
+        self.assertIn("URLError", log.getvalue())
+        self.assertNotIn("private timeout text", log.getvalue())
+        self.assertNotIn("test-only-resend-key", log.getvalue())
+
+    def test_email_settings_reports_missing_variable_names_without_values(self):
         env = {
-            "ELISHIFA_SMTP_HOST": "smtp.example.test",
-            "ELISHIFA_SMTP_PORT": "587",
-            "ELISHIFA_SMTP_USERNAME": "sender@example.test",
+            "RESEND_FROM_EMAIL": "sender@example.test",
         }
         log = io.StringIO()
         with patch.dict(os.environ, env, clear=True), contextlib.redirect_stderr(log):
             with self.assertRaises(server.EmailConfigurationError):
-                server.smtp_settings()
+                server.email_settings()
 
-        self.assertIn("ELISHIFA_SMTP_PASSWORD", log.getvalue())
-        self.assertIn("ELISHIFA_SMTP_FROM", log.getvalue())
-        self.assertIn("ELISHIFA_SMTP_SECURITY", log.getvalue())
-        self.assertNotIn("smtp.example.test", log.getvalue())
+        self.assertIn("RESEND_API_KEY", log.getvalue())
         self.assertNotIn("sender@example.test", log.getvalue())
 
-    def test_smtp_settings_accepts_explicit_provider_security_modes(self):
+    def test_email_settings_uses_environment_values(self):
         env = {
-            "ELISHIFA_SMTP_HOST": "smtp.example.test",
-            "ELISHIFA_SMTP_PORT": "465",
-            "ELISHIFA_SMTP_USERNAME": "sender@example.test",
-            "ELISHIFA_SMTP_PASSWORD": "unit-test-placeholder",
-            "ELISHIFA_SMTP_FROM": "sender@example.test",
-            "ELISHIFA_SMTP_SECURITY": "SSL",
+            "RESEND_API_KEY": "test-only-resend-key",
+            "RESEND_FROM_EMAIL": "sender@example.test",
         }
         with patch.dict(os.environ, env, clear=True):
-            settings = server.smtp_settings()
+            settings = server.email_settings()
 
-        self.assertEqual(settings["port"], 465)
-        self.assertEqual(settings["security"], "ssl")
+        self.assertEqual(settings["sender"], "sender@example.test")
+        self.assertEqual(settings["api_key"], "test-only-resend-key")
 
-    def test_invalid_security_mode_is_rejected_without_logging_values(self):
-        env = {
-            "ELISHIFA_SMTP_HOST": "smtp.example.test",
-            "ELISHIFA_SMTP_PORT": "587",
-            "ELISHIFA_SMTP_USERNAME": "sender@example.test",
-            "ELISHIFA_SMTP_PASSWORD": "unit-test-placeholder",
-            "ELISHIFA_SMTP_FROM": "sender@example.test",
-            "ELISHIFA_SMTP_SECURITY": "plain",
-        }
-        log = io.StringIO()
-        with patch.dict(os.environ, env, clear=True), contextlib.redirect_stderr(log):
-            with self.assertRaises(server.EmailConfigurationError):
-                server.smtp_settings()
-
-        self.assertIn("ELISHIFA_SMTP_SECURITY", log.getvalue())
-        self.assertNotIn("unit-test-placeholder", log.getvalue())
-
-    @patch("server.smtplib.SMTP_SSL")
-    def test_implicit_tls_uses_ssl_transport_and_configured_timeout(self, smtp_ssl_class):
-        smtp = smtp_ssl_class.return_value
-        smtp.__enter__.return_value = smtp
-        smtp.send_message.return_value = {}
-        settings = {**SMTP_TEST_SETTINGS, "port": 465, "security": "ssl"}
-
-        with patch.object(server, "smtp_settings", return_value=settings):
-            server.send_email("customer@example.test", "Test", "Test body")
-
-        smtp_ssl_class.assert_called_once()
-        self.assertEqual(smtp_ssl_class.call_args.kwargs["timeout"], server.SMTP_TIMEOUT_SECONDS)
-        smtp.starttls.assert_not_called()
-        smtp.login.assert_called_once_with(settings["username"], settings["password"])
-        smtp.send_message.assert_called_once()
-
-    @patch("server.smtplib.SMTP")
-    def test_invalid_recipient_is_rejected_before_connecting(self, smtp_class):
-        with patch.object(server, "smtp_settings", return_value=SMTP_TEST_SETTINGS):
+    @patch("server.urllib.request.build_opener")
+    def test_invalid_recipient_is_rejected_before_http_request(self, build_opener):
+        with patch.object(server, "email_settings", return_value=RESEND_TEST_SETTINGS):
             with self.assertRaises(ValueError):
                 server.send_email("customer@example.test\\nBcc: other@example.test", "Test", "Test body")
 
-        smtp_class.assert_not_called()
+        build_opener.assert_not_called()
 
-    @patch("server.smtplib.SMTP")
-    def test_authentication_failure_logs_status_but_not_server_reply(self, smtp_class):
-        smtp = smtp_class.return_value
-        smtp.__enter__.return_value = smtp
-        smtp.login.side_effect = smtplib.SMTPAuthenticationError(535, b"server diagnostic text")
-        settings = {**SMTP_TEST_SETTINGS, "password": "unit-test-placeholder"}
-        log = io.StringIO()
+    def test_redirect_handler_rejects_redirects(self):
+        handler = server.NoRedirectHandler()
+        self.assertIsNone(handler.redirect_request(None, None, 307, "Temporary redirect", {}, "https://other.test/emails"))
 
-        with patch.object(server, "smtp_settings", return_value=settings), contextlib.redirect_stderr(log):
-            with self.assertRaises(server.EmailDeliveryError):
-                server.send_email("customer@example.test", "Test", "Test body")
 
-        self.assertIn("authentication rejected", log.getvalue())
-        self.assertIn("535", log.getvalue())
-        self.assertNotIn("server diagnostic text", log.getvalue())
-        self.assertNotIn("unit-test-placeholder", log.getvalue())
+class PasswordResetResendTests(unittest.TestCase):
+    def test_password_reset_uses_resend_and_keeps_the_existing_secure_link(self):
+        with tempfile.TemporaryDirectory() as directory:
+            database = Path(directory) / "password-reset-test.sqlite3"
+            original_db_path = server.DB_PATH
+            server.DB_PATH = database
+            try:
+                server.init_db()
+                with server.db_connect() as db:
+                    db.execute(
+                        "INSERT INTO users(name,email,password_hash,role,email_verified,created_at) VALUES(?,?,?,?,1,?)",
+                        ("Test Customer", "customer@example.test", "test-hash", "customer", server.utc_now()),
+                    )
+
+                handler = object.__new__(server.Handler)
+                handler.client_address = ("127.0.0.1", 12345)
+                handler.responses = []
+                handler.send_json = lambda body, status=200, headers=None: handler.responses.append((status, body))
+
+                with patch.dict(os.environ, {"ELISHIFA_PUBLIC_URL": "https://store.example.test"}, clear=True), \
+                     patch.object(server, "email_settings", return_value=RESEND_TEST_SETTINGS), \
+                     patch("server.urllib.request.build_opener") as build_opener:
+                    build_opener.return_value.open.return_value.__enter__.return_value.status = 200
+                    handler.request_password_reset({"email": "customer@example.test"})
+
+                request = build_opener.return_value.open.call_args.args[0]
+                payload = json.loads(request.data.decode("utf-8"))
+                self.assertEqual(payload["subject"], "Reset your ELISHIFA password")
+                self.assertIn("https://store.example.test/reset-password?token=", payload["text"])
+                self.assertEqual(payload["to"], ["customer@example.test"])
+                self.assertEqual(handler.responses[-1][0], 200)
+            finally:
+                server.DB_PATH = original_db_path
 
 
 class RegistrationOtpFlowTests(unittest.TestCase):
@@ -184,11 +168,11 @@ class RegistrationOtpFlowTests(unittest.TestCase):
         self.addCleanup(self.upload_patch.stop)
         server.init_db()
         self.sent_codes = []
-        self.smtp_settings = patch.object(server, "smtp_settings", return_value={})
+        self.email_settings = patch.object(server, "email_settings", return_value={})
         self.send_email = patch.object(server, "send_verification_email", side_effect=self.capture_code)
-        self.smtp_settings.start()
+        self.email_settings.start()
         self.send_email_mock = self.send_email.start()
-        self.addCleanup(self.smtp_settings.stop)
+        self.addCleanup(self.email_settings.stop)
         self.addCleanup(self.send_email.stop)
 
     def capture_code(self, email, code, resend=False):
