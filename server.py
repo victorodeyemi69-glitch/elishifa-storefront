@@ -109,8 +109,9 @@ def log_email_api_failure(error, status=None):
     sys.stderr.write(f"Resend email request failed ({type(error).__name__}{status_text}).\n")
 
 def sanitize_resend_error_field(value, api_key):
-    if not isinstance(value, str):
+    if value is None or isinstance(value, (dict, list)) or not isinstance(value, (str, int, float, bool)):
         return ""
+    value = str(value)
     value = "".join(char if unicodedata.category(char) not in {"Cc", "Cf"} else " " for char in value)
     value = " ".join(value.split())
     if api_key:
@@ -121,31 +122,64 @@ def sanitize_resend_error_field(value, api_key):
 
 def resend_http_error_details(error, api_key):
     try:
-        body = error.read(RESEND_ERROR_BODY_LIMIT + 1)
-        if len(body) > RESEND_ERROR_BODY_LIMIT:
-            return "", ""
-        payload = json.loads(body.decode("utf-8"))
-        if not isinstance(payload, dict):
-            return "", ""
-        error_name = sanitize_resend_error_field(payload.get("name"), api_key)
-        error_message = sanitize_resend_error_field(payload.get("message"), api_key)
-        return error_name, error_message
+        body = error.read(RESEND_ERROR_BODY_LIMIT)
     except Exception:
-        return "", ""
+        return {}, "unable to read error body"
+    if not body:
+        return {}, "empty body"
+    if len(body) >= RESEND_ERROR_BODY_LIMIT:
+        return {}, "response body too large or truncated"
+    try:
+        payload = json.loads(body.decode("utf-8"))
+    except Exception:
+        return {}, "invalid JSON"
+    if not isinstance(payload, dict):
+        return {}, "unexpected response structure"
+
+    nested_error = payload.get("error")
+    sources = ([nested_error] if isinstance(nested_error, dict) else []) + [payload]
+    field_names = {
+        "name": ("name",),
+        "message": ("message",),
+        "type": ("type",),
+        "code": ("code",),
+        "statusCode": ("statusCode", "status_code"),
+    }
+    details = {}
+    for field, aliases in field_names.items():
+        for source in sources:
+            for alias in aliases:
+                value = sanitize_resend_error_field(source.get(alias), api_key)
+                if value:
+                    details[field] = value
+                    break
+            if field in details:
+                break
+
+    if not details:
+        return {}, "unexpected response structure"
+    missing = [field for field in ("name", "message") if field not in details]
+    diagnostic = "missing fields: " + ", ".join(missing) if missing else "parsed"
+    return details, diagnostic
 
 def log_resend_http_error(error, api_key):
     try:
-        error_name, error_message = resend_http_error_details(error, api_key)
+        details, diagnostic = resend_http_error_details(error, api_key)
     finally:
         try:
             error.close()
         except Exception:
             pass
-    safe_name = error_name or "not provided"
-    safe_message = error_message or "not provided"
+    safe_name = details.get("name", "not provided")
+    safe_message = details.get("message", "not provided")
+    safe_type = details.get("type", "not provided")
+    safe_code = details.get("code", "not provided")
+    safe_status_code = details.get("statusCode", "not provided")
     sys.stderr.write(
         f"Resend email request failed (HTTP status {error.code}; "
-        f"error name: {safe_name}; error message: {safe_message}).\n"
+        f"error name: {safe_name}; error message: {safe_message}; "
+        f"error type: {safe_type}; error code: {safe_code}; "
+        f"response statusCode: {safe_status_code}; diagnostic: {diagnostic}).\n"
     )
 
 def send_email(recipient, subject, body, html_body=None):

@@ -70,15 +70,20 @@ class ResendEmailTests(unittest.TestCase):
         opener = build_opener.return_value
         opener.open.side_effect = urllib.error.HTTPError(
             server.RESEND_API_URL,
-            401,
-            "Unauthorized",
+            400,
+            "Bad Request",
             {},
             io.BytesIO(json.dumps({
-                "name": "validation_error\ncustomer@example.test",
-                "message": (
-                    f"Recipient customer@example.test rejected. Bearer {bearer_placeholder} "
-                    f"and configured key {configured_key}. " + "x" * 400
-                ),
+                "statusCode": 422,
+                "error": {
+                    "name": "validation_error\ncustomer@example.test",
+                    "message": (
+                        f"Recipient customer@example.test rejected. Bearer {bearer_placeholder} "
+                        f"and configured key {configured_key}. " + "x" * 400
+                    ),
+                    "type": f"provider-type {configured_key}",
+                    "code": f"Bearer {bearer_placeholder}",
+                },
                 "extra": "this field must never be logged",
             }).encode("utf-8")),
         )
@@ -90,17 +95,104 @@ class ResendEmailTests(unittest.TestCase):
 
         logged = log.getvalue()
         self.assertEqual(str(raised.exception), "The email service could not accept the message. Please try again.")
-        self.assertIn("HTTP status 401", logged)
+        self.assertIn("HTTP status 400", logged)
+        self.assertIn("response statusCode: 422", logged)
         self.assertIn("error name: validation_error [redacted email]", logged)
         self.assertIn("Bearer [redacted]", logged)
+        self.assertIn("diagnostic: parsed", logged)
         self.assertNotIn("customer@example.test", logged)
         self.assertNotIn(configured_key, logged)
         self.assertNotIn(bearer_placeholder, logged)
         self.assertNotIn("this field must never be logged", logged)
         self.assertEqual(logged.count("\n"), 1)
         message_start = logged.index("error message: ") + len("error message: ")
-        message_end = logged.rindex(").")
+        message_end = logged.index("; error type:", message_start)
         self.assertLessEqual(len(logged[message_start:message_end]), 300)
+
+    @patch("server.urllib.request.build_opener")
+    def test_top_level_http_403_fields_are_logged(self, build_opener):
+        opener = build_opener.return_value
+        opener.open.side_effect = urllib.error.HTTPError(
+            server.RESEND_API_URL,
+            403,
+            "Forbidden",
+            {},
+            io.BytesIO(json.dumps({
+                "name": "validation_error",
+                "message": "The sender is not authorized.",
+                "type": "validation",
+                "code": "domain_not_verified",
+                "statusCode": 403,
+            }).encode("utf-8")),
+        )
+        log = io.StringIO()
+
+        with patch.object(server, "email_settings", return_value=synthetic_resend_settings()), contextlib.redirect_stderr(log):
+            with self.assertRaises(server.EmailDeliveryError):
+                server.send_email("customer@example.test", "Test", "Test body")
+
+        self.assertIn("HTTP status 403", log.getvalue())
+        self.assertIn("error name: validation_error", log.getvalue())
+        self.assertIn("error message: The sender is not authorized.", log.getvalue())
+        self.assertIn("error type: validation", log.getvalue())
+        self.assertIn("error code: domain_not_verified", log.getvalue())
+        self.assertIn("response statusCode: 403", log.getvalue())
+
+    @patch("server.urllib.request.build_opener")
+    def test_missing_error_fields_produce_a_safe_diagnostic(self, build_opener):
+        opener = build_opener.return_value
+        opener.open.side_effect = urllib.error.HTTPError(
+            server.RESEND_API_URL, 403, "Forbidden", {}, io.BytesIO(b'{"error":{"name":"denied"}}')
+        )
+        log = io.StringIO()
+
+        with patch.object(server, "email_settings", return_value=synthetic_resend_settings()), contextlib.redirect_stderr(log):
+            with self.assertRaises(server.EmailDeliveryError):
+                server.send_email("customer@example.test", "Test", "Test body")
+
+        self.assertIn("error name: denied", log.getvalue())
+        self.assertIn("error message: not provided", log.getvalue())
+        self.assertIn("diagnostic: missing fields: message", log.getvalue())
+
+    @patch("server.urllib.request.build_opener")
+    def test_malformed_http_error_json_logs_only_invalid_json_diagnostic(self, build_opener):
+        opener = build_opener.return_value
+        opener.open.side_effect = urllib.error.HTTPError(
+            server.RESEND_API_URL, 403, "Forbidden", {}, io.BytesIO(b'{"error":')
+        )
+        log = io.StringIO()
+
+        with patch.object(server, "email_settings", return_value=synthetic_resend_settings()), contextlib.redirect_stderr(log):
+            with self.assertRaises(server.EmailDeliveryError) as raised:
+                server.send_email("customer@example.test", "Test", "Test body")
+
+        self.assertEqual(str(raised.exception), "The email service could not accept the message. Please try again.")
+        self.assertIn("HTTP status 403", log.getvalue())
+        self.assertIn("diagnostic: invalid JSON", log.getvalue())
+        self.assertNotIn('{"error":', log.getvalue())
+
+    @patch("server.urllib.request.build_opener")
+    def test_http_error_body_read_is_limited_to_16_kib(self, build_opener):
+        class ReadLimitBody(io.BytesIO):
+            requested_size = None
+
+            def read(self, size=-1):
+                self.requested_size = size
+                return super().read(size)
+
+        body = ReadLimitBody(b"x" * (server.RESEND_ERROR_BODY_LIMIT * 2))
+        opener = build_opener.return_value
+        opener.open.side_effect = urllib.error.HTTPError(
+            server.RESEND_API_URL, 403, "Forbidden", {}, body
+        )
+        log = io.StringIO()
+
+        with patch.object(server, "email_settings", return_value=synthetic_resend_settings()), contextlib.redirect_stderr(log):
+            with self.assertRaises(server.EmailDeliveryError):
+                server.send_email("customer@example.test", "Test", "Test body")
+
+        self.assertEqual(body.requested_size, 16 * 1024)
+        self.assertIn("diagnostic: response body too large or truncated", log.getvalue())
 
     @patch("server.urllib.request.build_opener")
     def test_network_timeout_is_sanitized(self, build_opener):
