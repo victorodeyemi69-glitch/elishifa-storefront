@@ -201,6 +201,7 @@ def send_email(recipient, subject, body, html_body=None):
         headers={
             "Authorization": f"Bearer {settings['api_key']}",
             "Content-Type": "application/json",
+            "User-Agent": "Elishifa-Storefront/1.0",
         },
         method="POST",
     )

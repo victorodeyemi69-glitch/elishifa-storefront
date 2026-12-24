@@ -54,6 +54,7 @@ class ResendEmailTests(unittest.TestCase):
         self.assertEqual(request.get_method(), "POST")
         self.assertEqual(request.get_header("Authorization"), "Bearer " + settings["api_key"])
         self.assertEqual(request.get_header("Content-type"), "application/json")
+        self.assertEqual(request.get_header("User-agent"), "Elishifa-Storefront/1.0")
         self.assertEqual(opener.open.call_args.kwargs["timeout"], server.EMAIL_API_TIMEOUT_SECONDS)
         payload = json.loads(request.data.decode("utf-8"))
         self.assertEqual(payload["from"], "ELISHIFA FOREIGN TRADE LTD <sender@example.test>")
