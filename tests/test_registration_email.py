@@ -7,44 +7,52 @@ import tempfile
 import time
 import urllib.error
 import unittest
+import uuid
 from pathlib import Path
 from unittest.mock import patch
 
 import server
 
 
-RESEND_TEST_SETTINGS = {
-    "api_key": "test-only-resend-key",
-    "sender": "sender@example.test",
-}
+def synthetic_test_key():
+    return f"synthetic-unit-fixture-{uuid.uuid4().hex}"
+
+
+def synthetic_resend_settings():
+    return {
+        "api_key": synthetic_test_key(),
+        "sender": "sender@example.test",
+    }
 
 
 class ResendEmailTests(unittest.TestCase):
     def test_local_environment_load_is_allowlisted_and_does_not_override_host_values(self):
+        synthetic_key = synthetic_test_key()
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / ".env").write_text(
-                "RESEND_API_KEY=test-local-key\nRESEND_FROM_EMAIL=local@example.test\nUNSUPPORTED_SETTING=ignored\n",
+                f"RESEND_API_KEY={synthetic_key}\nRESEND_FROM_EMAIL=local@example.test\nUNSUPPORTED_SETTING=ignored\n",
                 encoding="utf-8",
             )
             with patch.object(server, "ROOT", root), patch.dict(os.environ, {"RESEND_FROM_EMAIL": "host@example.test"}, clear=True):
                 server.load_local_environment()
                 self.assertEqual(os.environ["RESEND_FROM_EMAIL"], "host@example.test")
-                self.assertEqual(os.environ["RESEND_API_KEY"], "test-local-key")
+                self.assertEqual(os.environ["RESEND_API_KEY"], synthetic_key)
                 self.assertNotIn("UNSUPPORTED_SETTING", os.environ)
 
     @patch("server.urllib.request.build_opener")
     def test_verification_email_posts_existing_content_to_resend(self, build_opener):
+        settings = synthetic_resend_settings()
         opener = build_opener.return_value
         opener.open.return_value.__enter__.return_value.status = 200
 
-        with patch.object(server, "email_settings", return_value=RESEND_TEST_SETTINGS):
+        with patch.object(server, "email_settings", return_value=settings):
             server.send_verification_email("customer@example.test", "083741")
 
         request = opener.open.call_args.args[0]
         self.assertEqual(request.full_url, server.RESEND_API_URL)
         self.assertEqual(request.get_method(), "POST")
-        self.assertEqual(request.get_header("Authorization"), "Bearer test-only-resend-key")
+        self.assertEqual(request.get_header("Authorization"), "Bearer " + settings["api_key"])
         self.assertEqual(request.get_header("Content-type"), "application/json")
         self.assertEqual(opener.open.call_args.kwargs["timeout"], server.EMAIL_API_TIMEOUT_SECONDS)
         payload = json.loads(request.data.decode("utf-8"))
@@ -56,31 +64,56 @@ class ResendEmailTests(unittest.TestCase):
 
     @patch("server.urllib.request.build_opener")
     def test_http_error_is_reported_with_status_without_response_body_or_key(self, build_opener):
+        configured_key = synthetic_test_key()
+        bearer_placeholder = synthetic_test_key()
+        settings = {"api_key": configured_key, "sender": "sender@example.test"}
         opener = build_opener.return_value
         opener.open.side_effect = urllib.error.HTTPError(
-            server.RESEND_API_URL, 401, "Unauthorized", {}, io.BytesIO(b"private response text")
+            server.RESEND_API_URL,
+            401,
+            "Unauthorized",
+            {},
+            io.BytesIO(json.dumps({
+                "name": "validation_error\ncustomer@example.test",
+                "message": (
+                    f"Recipient customer@example.test rejected. Bearer {bearer_placeholder} "
+                    f"and configured key {configured_key}. " + "x" * 400
+                ),
+                "extra": "this field must never be logged",
+            }).encode("utf-8")),
         )
         log = io.StringIO()
 
-        with patch.object(server, "email_settings", return_value=RESEND_TEST_SETTINGS), contextlib.redirect_stderr(log):
-            with self.assertRaises(server.EmailDeliveryError):
+        with patch.object(server, "email_settings", return_value=settings), contextlib.redirect_stderr(log):
+            with self.assertRaises(server.EmailDeliveryError) as raised:
                 server.send_email("customer@example.test", "Test", "Test body")
 
-        self.assertIn("HTTP status 401", log.getvalue())
-        self.assertNotIn("private response text", log.getvalue())
-        self.assertNotIn("test-only-resend-key", log.getvalue())
+        logged = log.getvalue()
+        self.assertEqual(str(raised.exception), "The email service could not accept the message. Please try again.")
+        self.assertIn("HTTP status 401", logged)
+        self.assertIn("error name: validation_error [redacted email]", logged)
+        self.assertIn("Bearer [redacted]", logged)
+        self.assertNotIn("customer@example.test", logged)
+        self.assertNotIn(configured_key, logged)
+        self.assertNotIn(bearer_placeholder, logged)
+        self.assertNotIn("this field must never be logged", logged)
+        self.assertEqual(logged.count("\n"), 1)
+        message_start = logged.index("error message: ") + len("error message: ")
+        message_end = logged.rindex(").")
+        self.assertLessEqual(len(logged[message_start:message_end]), 300)
 
     @patch("server.urllib.request.build_opener")
     def test_network_timeout_is_sanitized(self, build_opener):
+        settings = synthetic_resend_settings()
         build_opener.return_value.open.side_effect = urllib.error.URLError(TimeoutError("private timeout text"))
         log = io.StringIO()
-        with patch.object(server, "email_settings", return_value=RESEND_TEST_SETTINGS), contextlib.redirect_stderr(log):
+        with patch.object(server, "email_settings", return_value=settings), contextlib.redirect_stderr(log):
             with self.assertRaises(server.EmailDeliveryError):
                 server.send_email("customer@example.test", "Test", "Test body")
 
         self.assertIn("URLError", log.getvalue())
         self.assertNotIn("private timeout text", log.getvalue())
-        self.assertNotIn("test-only-resend-key", log.getvalue())
+        self.assertNotIn(settings["api_key"], log.getvalue())
 
     def test_email_settings_reports_missing_variable_names_without_values(self):
         env = {
@@ -95,19 +128,20 @@ class ResendEmailTests(unittest.TestCase):
         self.assertNotIn("sender@example.test", log.getvalue())
 
     def test_email_settings_uses_environment_values(self):
+        synthetic_key = synthetic_test_key()
         env = {
-            "RESEND_API_KEY": "test-only-resend-key",
+            "RESEND_API_KEY": synthetic_key,
             "RESEND_FROM_EMAIL": "sender@example.test",
         }
         with patch.dict(os.environ, env, clear=True):
             settings = server.email_settings()
 
         self.assertEqual(settings["sender"], "sender@example.test")
-        self.assertEqual(settings["api_key"], "test-only-resend-key")
+        self.assertEqual(settings["api_key"], synthetic_key)
 
     @patch("server.urllib.request.build_opener")
     def test_invalid_recipient_is_rejected_before_http_request(self, build_opener):
-        with patch.object(server, "email_settings", return_value=RESEND_TEST_SETTINGS):
+        with patch.object(server, "email_settings", return_value=synthetic_resend_settings()):
             with self.assertRaises(ValueError):
                 server.send_email("customer@example.test\\nBcc: other@example.test", "Test", "Test body")
 
@@ -117,9 +151,21 @@ class ResendEmailTests(unittest.TestCase):
         handler = server.NoRedirectHandler()
         self.assertIsNone(handler.redirect_request(None, None, 307, "Temporary redirect", {}, "https://other.test/emails"))
 
+    def test_error_field_sanitizer_removes_controls_and_caps_length(self):
+        settings = synthetic_resend_settings()
+        sanitized_name = server.sanitize_resend_error_field("name\r\nvalue " + "n" * 400, settings["api_key"])
+        sanitized_message = server.sanitize_resend_error_field("message\tvalue " + "m" * 400, settings["api_key"])
+
+        self.assertNotIn("\r", sanitized_name)
+        self.assertNotIn("\n", sanitized_name)
+        self.assertNotIn("\t", sanitized_message)
+        self.assertLessEqual(len(sanitized_name), 300)
+        self.assertLessEqual(len(sanitized_message), 300)
+
 
 class PasswordResetResendTests(unittest.TestCase):
     def test_password_reset_uses_resend_and_keeps_the_existing_secure_link(self):
+        settings = synthetic_resend_settings()
         with tempfile.TemporaryDirectory() as directory:
             database = Path(directory) / "password-reset-test.sqlite3"
             original_db_path = server.DB_PATH
@@ -138,7 +184,7 @@ class PasswordResetResendTests(unittest.TestCase):
                 handler.send_json = lambda body, status=200, headers=None: handler.responses.append((status, body))
 
                 with patch.dict(os.environ, {"ELISHIFA_PUBLIC_URL": "https://store.example.test"}, clear=True), \
-                     patch.object(server, "email_settings", return_value=RESEND_TEST_SETTINGS), \
+                     patch.object(server, "email_settings", return_value=settings), \
                      patch("server.urllib.request.build_opener") as build_opener:
                     build_opener.return_value.open.return_value.__enter__.return_value.status = 200
                     handler.request_password_reset({"email": "customer@example.test"})

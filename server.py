@@ -67,6 +67,7 @@ VERIFY_MAX_ATTEMPTS = 5
 VERIFY_RESEND_SECONDS = 60
 VERIFY_MAX_EMAILS = 5
 EMAIL_API_TIMEOUT_SECONDS = 20
+RESEND_ERROR_BODY_LIMIT = 16 * 1024
 RESEND_API_URL = "https://api.resend.com/emails"
 ALLOWED_IMAGE_TYPES = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp", "image/avif": ".avif"}
 REMOVED_CATEGORY_SLUGS = ("malt-drinks", "greases", "automotive-lubricants", "dried-tropical-fruits")
@@ -107,6 +108,46 @@ def log_email_api_failure(error, status=None):
     status_text = f", HTTP status {status}" if isinstance(status, int) else ""
     sys.stderr.write(f"Resend email request failed ({type(error).__name__}{status_text}).\n")
 
+def sanitize_resend_error_field(value, api_key):
+    if not isinstance(value, str):
+        return ""
+    value = "".join(char if unicodedata.category(char) not in {"Cc", "Cf"} else " " for char in value)
+    value = " ".join(value.split())
+    if api_key:
+        value = value.replace(api_key, "[redacted]")
+    value = re.sub(r"(?i)\bbearer\s+[^\s,;]+", "Bearer [redacted]", value)
+    value = re.sub(r"(?i)[^\s@]+@[^\s@]+\.[^\s@]+", "[redacted email]", value)
+    return value[:300]
+
+def resend_http_error_details(error, api_key):
+    try:
+        body = error.read(RESEND_ERROR_BODY_LIMIT + 1)
+        if len(body) > RESEND_ERROR_BODY_LIMIT:
+            return "", ""
+        payload = json.loads(body.decode("utf-8"))
+        if not isinstance(payload, dict):
+            return "", ""
+        error_name = sanitize_resend_error_field(payload.get("name"), api_key)
+        error_message = sanitize_resend_error_field(payload.get("message"), api_key)
+        return error_name, error_message
+    except Exception:
+        return "", ""
+
+def log_resend_http_error(error, api_key):
+    try:
+        error_name, error_message = resend_http_error_details(error, api_key)
+    finally:
+        try:
+            error.close()
+        except Exception:
+            pass
+    safe_name = error_name or "not provided"
+    safe_message = error_message or "not provided"
+    sys.stderr.write(
+        f"Resend email request failed (HTTP status {error.code}; "
+        f"error name: {safe_name}; error message: {safe_message}).\n"
+    )
+
 def send_email(recipient, subject, body, html_body=None):
     settings = email_settings()
     recipient = str(recipient or "").strip()
@@ -137,9 +178,7 @@ def send_email(recipient, subject, body, html_body=None):
                 log_email_api_failure(RuntimeError("unexpected API response"), status=status)
                 raise EmailDeliveryError("The email service could not accept the message. Please try again.")
     except urllib.error.HTTPError as exc:
-        status = exc.code
-        exc.close()
-        log_email_api_failure(exc, status=status)
+        log_resend_http_error(exc, settings["api_key"])
         raise EmailDeliveryError("The email service could not accept the message. Please try again.") from None
     except (urllib.error.URLError, TimeoutError, OSError) as exc:
         log_email_api_failure(exc)
